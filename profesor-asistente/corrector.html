@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduCorrector IA · Corrector de Exámenes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0f18;--s1:#111827;--s2:#1a2235;--s3:#212d42;
+  --border:#2a3650;--text:#e8eef8;--muted:#7a8ba8;
+  --red:#ef4444;--red-dim:rgba(239,68,68,.12);
+  --green:#22c55e;--green-dim:rgba(34,197,94,.12);
+  --gold:#f59e0b;--gold-dim:rgba(245,158,11,.12);
+  --blue:#3b82f6;--blue-dim:rgba(59,130,246,.12);
+  --teal:#14b8a6;--teal-dim:rgba(20,184,166,.12);
+  --purple:#a855f7;--purple-dim:rgba(168,85,247,.12);
+  --accent:#6366f1;--accent2:#8b5cf6;
+  --grad:linear-gradient(135deg,#6366f1,#8b5cf6);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+/* ══ TOPBAR ══ */
+.topbar{
+  position:sticky;top:0;z-index:300;
+  background:rgba(11,15,24,.92);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border);
+  padding:0 2rem;height:62px;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+}
+.brand{display:flex;align-items:center;gap:.8rem}
+.brand-mark{
+  width:36px;height:36px;border-radius:9px;background:var(--grad);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-style:italic;font-size:1.15rem;color:#fff;
+  box-shadow:0 0 18px rgba(99,102,241,.4);flex-shrink:0;
+}
+.brand-text strong{font-size:1rem;font-weight:700;color:var(--text);letter-spacing:-.01em}
+.brand-text span{display:block;font-size:.67rem;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.chip{font-family:'IBM Plex Mono',monospace;font-size:.7rem;padding:3px 10px;border-radius:20px;
+  background:var(--blue-dim);border:1px solid rgba(59,130,246,.25);color:var(--blue);white-space:nowrap}
+.chip.ok{background:var(--green-dim);border-color:rgba(34,197,94,.25);color:var(--green)}
+.chip.privacy{background:var(--teal-dim);border-color:rgba(20,184,166,.25);color:var(--teal)}
+.chip.beta{background:var(--gold-dim);border-color:rgba(245,158,11,.25);color:var(--gold)}
+
+/* ══ FEEDBACK MODAL ══ */
+.fb-overlay{display:none;position:fixed;inset:0;z-index:600;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(8px);
+  align-items:center;justify-content:center;padding:1rem}
+.fb-overlay.open{display:flex}
+.fb-modal{
+  background:var(--s1);border:1px solid var(--border);border-radius:18px;
+  width:100%;max-width:500px;overflow:hidden;animation:mIn .22s ease;
+}
+.fb-header{
+  background:var(--grad);padding:1.5rem 1.6rem 1.2rem;
+  position:relative;
+}
+.fb-header h3{font-family:'Playfair Display',serif;font-size:1.2rem;color:#fff;margin-bottom:.25rem}
+.fb-header p{font-size:.82rem;color:rgba(255,255,255,.75);line-height:1.5}
+.fb-beta-tag{
+  position:absolute;top:1rem;right:1rem;
+  background:rgba(255,255,255,.2);color:#fff;
+  font-size:.65rem;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;
+  letter-spacing:.1em;padding:2px 8px;border-radius:20px;
+}
+.fb-body{padding:1.4rem 1.6rem}
+
+/* Dimension rows */
+.fb-dims{display:flex;flex-direction:column;gap:.85rem;margin-bottom:1.2rem}
+.fb-dim{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.fb-dim-label{font-size:.85rem;font-weight:600;color:var(--text);flex:1}
+.fb-dim-label span{display:block;font-size:.72rem;color:var(--muted);font-weight:400;margin-top:1px}
+.star-row{display:flex;gap:.25rem}
+.star-btn{
+  background:none;border:none;font-size:1.4rem;cursor:pointer;
+  opacity:.3;transition:opacity .15s,transform .15s;padding:2px;line-height:1;
+}
+.star-btn:hover,.star-btn.active{opacity:1;transform:scale(1.15)}
+
+/* Error tags */
+.fb-tags-label{font-size:.72rem;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;
+  letter-spacing:.09em;color:var(--muted);margin-bottom:.55rem}
+.fb-tags{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:1.1rem}
+.fb-tag{
+  background:var(--s2);border:1px solid var(--border);
+  color:var(--muted);font-size:.78rem;padding:4px 11px;border-radius:20px;
+  cursor:pointer;transition:all .15s;
+}
+.fb-tag:hover{border-color:var(--accent);color:var(--accent)}
+.fb-tag.sel{background:rgba(99,102,241,.15);border-color:var(--accent);color:var(--accent);font-weight:600}
+
+/* Text area */
+.fb-textarea{
+  width:100%;background:var(--s2);border:1px solid var(--border);border-radius:8px;
+  color:var(--text);font-family:'Inter',sans-serif;font-size:.85rem;
+  padding:.6rem .85rem;outline:none;resize:none;min-height:72px;
+  transition:border-color .2s;margin-bottom:1.1rem;
+}
+.fb-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.15)}
+.fb-char{font-size:.68rem;color:var(--muted);text-align:right;margin-top:-.85rem;margin-bottom:.85rem;
+  font-family:'IBM Plex Mono',monospace}
+
+.fb-footer{display:flex;gap:.65rem;justify-content:flex-end;padding-top:.5rem;
+  border-top:1px solid var(--border)}
+
+/* Thank-you state */
+.fb-thankyou{
+  padding:2rem 1.6rem;text-align:center;
+}
+.fb-ty-icon{font-size:2.8rem;margin-bottom:.75rem}
+.fb-ty-title{font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:.4rem}
+.fb-ty-sub{color:var(--muted);font-size:.87rem;line-height:1.6;max-width:340px;margin:0 auto}
+
+/* Feedback counter in topbar */
+.fb-counter{
+  display:inline-flex;align-items:center;gap:.35rem;
+  font-family:'IBM Plex Mono',monospace;font-size:.7rem;
+  background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.25);
+  color:var(--accent);padding:3px 10px;border-radius:20px;cursor:pointer;
+}
+.fb-counter:hover{background:rgba(99,102,241,.2)}
+
+/* Feedback flag on card */
+.fb-card-strip{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.45rem .8rem;background:var(--s3);
+  border-top:1px solid var(--border);font-size:.75rem;
+}
+.fb-card-stars{color:var(--gold);letter-spacing:1px;font-size:.85rem}
+.fb-card-btn{
+  background:none;border:1px solid var(--border);color:var(--muted);
+  font-size:.72rem;padding:2px 9px;border-radius:6px;cursor:pointer;transition:all .15s;
+}
+.fb-card-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Session summary panel */
+.session-summary{
+  background:var(--s1);border:1px solid var(--border);border-radius:14px;
+  padding:1.35rem 1.5rem;margin-bottom:1.25rem;display:none;
+}
+.session-summary.show{display:block}
+.ss-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.ss-title{font-family:'Playfair Display',serif;font-size:1.05rem}
+.ss-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+.ss-item{background:var(--s2);border-radius:10px;padding:.75rem 1rem;text-align:center}
+.ss-val{font-family:'IBM Plex Mono',monospace;font-size:1.35rem;font-weight:500}
+.ss-lbl{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:3px}
+
+/* Valor pedagógico banner */
+.valor-banner{
+  background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(139,92,246,.12));
+  border:1px solid rgba(99,102,241,.25);border-radius:12px;
+  padding:1rem 1.25rem;margin-bottom:1.35rem;
+  display:flex;align-items:flex-start;gap:.85rem;font-size:.87rem;line-height:1.6;
+  display:none;
+}
+.valor-banner.show{display:flex}
+.vb-icon{font-size:1.5rem;flex-shrink:0}
+
+/* ══ TAB NAVIGATION ══ */
+.tab-nav{
+  background:var(--s1);border-bottom:1px solid var(--border);
+  padding:0 2rem;display:flex;gap:0;overflow-x:auto;
+}
+.tab-nav::-webkit-scrollbar{height:3px}
+.tab-btn{
+  display:flex;align-items:center;gap:.45rem;
+  padding:.85rem 1.25rem;
+  font-size:.85rem;font-weight:600;color:var(--muted);
+  border:none;background:none;cursor:pointer;
+  border-bottom:2px solid transparent;margin-bottom:-1px;
+  transition:all .18s;white-space:nowrap;
+}
+.tab-btn:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);background:rgba(99,102,241,.05)}
+.tab-btn .ti{font-size:.95rem}
+
+/* ══ PAGES ══ */
+.page{display:none}
+.page.active{display:block}
+
+/* ══ MAIN CONTAINER ══ */
+.main{max-width:1060px;margin:0 auto;padding:2rem 1.5rem 5rem}
+
+/* ══ HERO ══ */
+.hero{text-align:center;padding:1.25rem 1rem 2rem}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4.5vw,2.8rem);line-height:1.15;margin-bottom:.55rem}
+.hero h1 em{color:#818cf8;font-style:italic}
+.hero p{color:var(--muted);font-size:.95rem;max-width:540px;margin:0 auto;line-height:1.65}
+.hero-badges{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin-top:.85rem}
+.hb{font-size:.7rem;padding:3px 11px;border-radius:20px;font-weight:600;
+  background:var(--s2);border:1px solid var(--border);color:var(--muted)}
+
+/* ══ CONFIG CARD ══ */
+.config-card{
+  background:var(--s1);border:1px solid var(--border);border-radius:16px;
+  padding:1.4rem 1.65rem;margin-bottom:1.35rem;
+}
+.cfg-head{
+  font-family:'IBM Plex Mono',monospace;font-size:.68rem;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--muted);margin-bottom:1rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.cfg-head::after{content:'';flex:1;height:1px;background:var(--border)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-bottom:.9rem}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.9rem}
+@media(max-width:680px){.row2,.row3{grid-template-columns:1fr}}
+.cfg-g label{display:block;font-size:.67rem;text-transform:uppercase;letter-spacing:.09em;
+  color:var(--muted);margin-bottom:.38rem;font-weight:600;font-family:'IBM Plex Mono',monospace}
+.cfg-g select,.cfg-g input{
+  width:100%;background:var(--s2);border:1px solid var(--border);border-radius:8px;
+  color:var(--text);font-family:'Inter',sans-serif;font-size:.88rem;
+  padding:.48rem .75rem;outline:none;transition:border-color .2s,box-shadow .2s;cursor:pointer;
+}
+.cfg-g select:focus,.cfg-g input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.15)}
+.cfg-g select option{background:var(--s2)}
+.scale-preview{
+  display:inline-flex;align-items:center;gap:.4rem;margin-bottom:.9rem;
+  font-family:'IBM Plex Mono',monospace;font-size:.72rem;
+  background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.25);
+  color:#818cf8;padding:3px 10px;border-radius:20px;
+}
+.scale-preview b{color:var(--accent2)}
+
+/* ══ UPLOAD ZONE ══ */
+.upload-zone{
+  border:2px dashed var(--border);border-radius:14px;
+  padding:2.25rem 1.5rem;text-align:center;cursor:pointer;
+  background:var(--s1);position:relative;transition:all .2s;margin-bottom:1rem;
+}
+.upload-zone:hover,.upload-zone.drag-over{border-color:var(--accent);background:rgba(99,102,241,.05)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.uz-icon{font-size:2rem;margin-bottom:.6rem}
+.uz-title{font-size:.98rem;font-weight:600;margin-bottom:.22rem}
+.uz-sub{color:var(--muted);font-size:.82rem}
+.file-badge{
+  display:inline-flex;align-items:center;gap:.4rem;margin-top:.8rem;
+  background:var(--green-dim);border:1px solid rgba(34,197,94,.3);color:var(--green);
+  font-family:'IBM Plex Mono',monospace;font-size:.73rem;padding:3px 12px;border-radius:20px;
+}
+
+/* ══ ACTION BAR ══ */
+.action-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.35rem}
+.action-left,.action-right{display:flex;gap:.6rem;flex-wrap:wrap}
+
+/* ══ BUTTONS ══ */
+.btn{display:inline-flex;align-items:center;gap:.4rem;
+  font-family:'Inter',sans-serif;font-weight:600;font-size:.87rem;
+  padding:.52rem 1.15rem;border-radius:8px;border:none;cursor:pointer;transition:all .18s;white-space:nowrap}
+.btn-grad{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.35)}
+.btn-grad:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(99,102,241,.45)}
+.btn-grad:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-outline:hover{border-color:var(--text);color:var(--text)}
+.btn-sm{font-size:.77rem;padding:.37rem .82rem}
+
+/* ══ PROGRESS ══ */
+.progress-wrap{background:var(--s1);border:1px solid var(--border);border-radius:10px;
+  padding:.85rem 1.2rem;margin-bottom:1.2rem;display:none}
+.progress-wrap.show{display:block}
+.progress-head{display:flex;justify-content:space-between;font-size:.81rem;color:var(--muted);margin-bottom:.48rem}
+.progress-track{background:var(--s3);border-radius:20px;height:6px;overflow:hidden}
+.progress-fill{height:100%;background:var(--grad);border-radius:20px;transition:width .4s ease;width:0}
+
+/* ══ STATS ══ */
+.stats-row{display:none;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.75rem;margin-bottom:1.35rem}
+.stats-row.show{display:grid}
+.stat-card{background:var(--s1);border:1px solid var(--border);border-radius:11px;padding:.85rem 1rem;text-align:center}
+.stat-val{font-family:'IBM Plex Mono',monospace;font-size:1.6rem;font-weight:500;line-height:1}
+.stat-lbl{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:4px;font-weight:600}
+
+/* ══ EXAM GRID & CARDS ══ */
+.exam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(288px,1fr));gap:1.1rem}
+.exam-card{background:var(--s1);border:1px solid var(--border);border-radius:13px;
+  overflow:hidden;display:flex;flex-direction:column;
+  transition:border-color .2s,transform .2s,box-shadow .2s;animation:cardIn .3s ease}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.exam-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.exam-card.grading{border-color:var(--gold);animation:cardIn 0s,pulse 1.5s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.25)}50%{box-shadow:0 0 0 8px rgba(245,158,11,0)}}
+.exam-card.done{border-color:var(--green)}.exam-card.error{border-color:var(--red)}
+.card-thumb{width:100%;height:190px;overflow:hidden;background:var(--s2);cursor:pointer;position:relative;flex-shrink:0}
+.card-thumb img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .3s}
+.card-thumb:hover img{transform:scale(1.05)}
+.thumb-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;
+  justify-content:center;font-size:1.5rem;opacity:0;transition:opacity .2s}
+.card-thumb:hover .thumb-overlay{opacity:1}
+.thumb-badge{position:absolute;top:.55rem;right:.55rem;font-size:.67rem;font-weight:700;
+  padding:2px 8px;border-radius:20px;font-family:'IBM Plex Mono',monospace}
+.tb-pending{background:rgba(0,0,0,.65);color:var(--muted)}
+.tb-grading{background:rgba(245,158,11,.9);color:#0b0f18}
+.tb-done{background:rgba(34,197,94,.9);color:#0b0f18}
+.tb-error{background:rgba(239,68,68,.9);color:#fff}
+.card-body{padding:.82rem .95rem;flex:1;display:flex;flex-direction:column;gap:.48rem}
+.card-name{font-weight:700;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-file{font-family:'IBM Plex Mono',monospace;font-size:.67rem;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-scale-tag{font-size:.68rem;color:var(--muted);font-family:'IBM Plex Mono',monospace}
+.score-block{display:flex;align-items:center;justify-content:space-between;
+  background:var(--s2);border-radius:8px;padding:.5rem .8rem}
+.score-num{font-family:'IBM Plex Mono',monospace;font-size:1.4rem;font-weight:500;line-height:1}
+.sn-A{color:var(--green)}.sn-B{color:#34d399}.sn-C{color:var(--gold)}.sn-D{color:#fb923c}.sn-F{color:var(--red)}
+.score-sub{font-size:.66rem;color:var(--muted);margin-top:2px;font-family:'IBM Plex Mono',monospace}
+.grade-pill{padding:3px 10px;border-radius:20px;font-size:.8rem;font-weight:700;font-family:'IBM Plex Mono',monospace}
+.gp-A{background:var(--green-dim);color:var(--green)}
+.gp-B{background:rgba(52,211,153,.12);color:#34d399}
+.gp-C{background:var(--gold-dim);color:var(--gold)}
+.gp-D{background:rgba(251,146,60,.12);color:#fb923c}
+.gp-F{background:var(--red-dim);color:var(--red)}
+.mini-feedback{background:var(--s2);border-left:3px solid var(--accent);border-radius:0 7px 7px 0;
+  padding:.5rem .72rem;font-size:.77rem;color:#b0bdd4;line-height:1.55;max-height:85px;overflow:hidden}
+.mini-feedback .err{color:var(--red)}.mini-feedback .ok{color:var(--green)}.mini-feedback .warn{color:var(--gold)}
+.card-actions{display:flex;gap:.42rem;padding-top:.18rem;margin-top:auto}
+
+/* ══ EMPTY STATE ══ */
+.empty-state{text-align:center;padding:4rem 1rem;color:var(--muted)}
+.empty-state .ei{font-size:2.8rem;margin-bottom:.9rem;opacity:.4}
+.empty-state p{max-width:280px;margin:0 auto;font-size:.88rem;line-height:1.6}
+
+/* ══ MODAL ══ */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.82);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal{background:var(--s1);border:1px solid var(--border);border-radius:16px;
+  width:100%;max-width:960px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;animation:mIn .22s ease}
+@keyframes mIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.modal-head{padding:1rem 1.4rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:.75rem}
+.modal-head h3{font-family:'Playfair Display',serif;font-size:1.05rem;flex:1;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal-nav-bar{display:flex;align-items:center;gap:.45rem;flex-shrink:0}
+.modal-nav-bar button{background:var(--s2);border:1px solid var(--border);color:var(--text);
+  padding:4px 10px;border-radius:6px;cursor:pointer;font-size:.79rem;transition:all .15s}
+.modal-nav-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.modal-nav-bar span{font-family:'IBM Plex Mono',monospace;font-size:.73rem;color:var(--muted);padding:0 3px}
+.btn-x{background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;padding:0 4px;line-height:1}
+.btn-x:hover{color:var(--red)}
+.modal-body{display:grid;grid-template-columns:1fr 1fr;flex:1;overflow:hidden}
+@media(max-width:600px){.modal-body{grid-template-columns:1fr}}
+.modal-img{overflow:auto;border-right:1px solid var(--border);background:var(--s2)}
+.modal-img img{width:100%;display:block}
+.modal-panel{overflow-y:auto;padding:1.3rem}
+.sec-hd{font-family:'IBM Plex Mono',monospace;font-size:.63rem;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--muted);padding-bottom:.33rem;border-bottom:1px solid var(--border);margin-bottom:.62rem}
+.m-section{margin-bottom:1.15rem}
+.score-hero{display:flex;align-items:center;gap:1rem;padding:.72rem .95rem;background:var(--s2);border-radius:10px}
+.sh-num{font-family:'IBM Plex Mono',monospace;font-size:2.1rem;font-weight:500;line-height:1}
+.detail-item{background:var(--s2);border-radius:8px;padding:.62rem .82rem;margin-bottom:.52rem;border-left:3px solid var(--border)}
+.detail-item.correct{border-left-color:var(--green)}
+.detail-item.partial{border-left-color:var(--gold)}
+.detail-item.incorrect{border-left-color:var(--red)}
+.di-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.26rem}
+.di-head strong{font-size:.85rem}
+.di-pts{font-family:'IBM Plex Mono',monospace;font-size:.73rem}
+.di-finding{font-size:.8rem;color:#b0bdd4;line-height:1.55;margin-bottom:.26rem}
+.di-tip{font-size:.76rem;color:var(--blue);background:var(--blue-dim);border-radius:6px;padding:.28rem .58rem}
+.general-box{background:var(--s2);border-radius:8px;padding:.78rem .95rem;font-size:.82rem;color:#b0bdd4;line-height:1.7}
+
+/* ══ STATIC PAGES (Recomendaciones / Privacidad) ══ */
+.static-wrap{max-width:820px;margin:0 auto;padding:2rem 1.5rem 5rem}
+.static-hero{margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.static-hero h2{font-family:'Playfair Display',serif;font-size:1.9rem;margin-bottom:.45rem}
+.static-hero h2 em{font-style:italic;color:#818cf8}
+.static-hero p{color:var(--muted);font-size:.93rem;max-width:560px;line-height:1.65}
+
+/* Recommendation cards */
+.rec-section{margin-bottom:2rem}
+.rec-section-title{
+  font-family:'IBM Plex Mono',monospace;font-size:.68rem;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--muted);margin-bottom:1rem;
+  display:flex;align-items:center;gap:.6rem;
+}
+.rec-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.9rem}
+.rec-card{
+  background:var(--s1);border:1px solid var(--border);border-radius:12px;
+  padding:1.1rem 1.2rem;display:flex;flex-direction:column;gap:.55rem;
+  transition:border-color .2s,transform .2s;
+}
+.rec-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.rec-card.ok{border-left:3px solid var(--green)}
+.rec-card.warn{border-left:3px solid var(--gold)}
+.rec-card.bad{border-left:3px solid var(--red)}
+.rec-icon{font-size:1.5rem}
+.rec-title{font-weight:700;font-size:.9rem}
+.rec-desc{font-size:.82rem;color:#b0bdd4;line-height:1.6}
+.rec-tip{
+  font-size:.75rem;padding:.3rem .65rem;border-radius:6px;margin-top:.1rem;font-weight:600;
+}
+.rec-tip.ok{background:var(--green-dim);color:var(--green)}
+.rec-tip.warn{background:var(--gold-dim);color:var(--gold)}
+.rec-tip.bad{background:var(--red-dim);color:var(--red)}
+
+.checklist{display:flex;flex-direction:column;gap:.55rem;margin-top:.5rem}
+.chk-item{
+  display:flex;align-items:flex-start;gap:.75rem;
+  background:var(--s1);border:1px solid var(--border);border-radius:10px;
+  padding:.8rem 1rem;
+}
+.chk-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.chk-body strong{font-size:.88rem;display:block;margin-bottom:.2rem}
+.chk-body span{font-size:.8rem;color:var(--muted);line-height:1.55}
+
+/* Alert boxes */
+.alert{border-radius:10px;padding:.8rem 1rem;margin-bottom:1rem;
+  display:flex;align-items:flex-start;gap:.7rem;font-size:.86rem;line-height:1.6}
+.alert .ai{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.alert.info{background:var(--blue-dim);border:1px solid rgba(59,130,246,.25);color:#bfdbfe}
+.alert.success{background:var(--green-dim);border:1px solid rgba(34,197,94,.25);color:#bbf7d0}
+.alert.warning{background:var(--gold-dim);border:1px solid rgba(245,158,11,.25);color:#fde68a}
+.alert.teal{background:var(--teal-dim);border:1px solid rgba(20,184,166,.25);color:#99f6e4}
+.alert.purple{background:var(--purple-dim);border:1px solid rgba(168,85,247,.25);color:#e9d5ff}
+
+/* Privacy page */
+.priv-block{
+  background:var(--s1);border:1px solid var(--border);border-radius:13px;
+  padding:1.35rem 1.5rem;margin-bottom:1rem;
+}
+.priv-block-head{display:flex;align-items:center;gap:.7rem;margin-bottom:.85rem}
+.priv-block-icon{
+  width:38px;height:38px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0;
+}
+.pi-teal{background:var(--teal-dim)}
+.pi-green{background:var(--green-dim)}
+.pi-purple{background:var(--purple-dim)}
+.pi-gold{background:var(--gold-dim)}
+.pi-blue{background:var(--blue-dim)}
+.priv-block-title{font-weight:700;font-size:.97rem}
+.priv-block-sub{font-size:.75rem;color:var(--muted);margin-top:1px}
+.priv-list{display:flex;flex-direction:column;gap:.5rem}
+.priv-list li{
+  list-style:none;display:flex;align-items:flex-start;gap:.6rem;
+  font-size:.84rem;color:#b0bdd4;line-height:1.6;
+}
+.priv-list li::before{content:'·';color:var(--teal);font-size:1.2rem;line-height:1.2;flex-shrink:0}
+.priv-list li strong{color:var(--text)}
+.priv-table{width:100%;border-collapse:collapse;font-size:.83rem;margin-top:.5rem}
+.priv-table th{background:var(--s2);color:var(--muted);text-align:left;padding:.5rem .8rem;
+  font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;font-family:'IBM Plex Mono',monospace}
+.priv-table td{padding:.52rem .8rem;border-bottom:1px solid var(--border);vertical-align:middle}
+.priv-table tr:last-child td{border-bottom:none}
+.priv-table tr:hover td{background:rgba(255,255,255,.02)}
+.tag-no{background:var(--green-dim);color:var(--green);font-size:.7rem;padding:2px 8px;border-radius:20px;font-weight:700}
+.tag-session{background:var(--gold-dim);color:var(--gold);font-size:.7rem;padding:2px 8px;border-radius:20px;font-weight:700}
+.tag-anon{background:var(--teal-dim);color:var(--teal);font-size:.7rem;padding:2px 8px;border-radius:20px;font-weight:700}
+
+/* ══ CONFIG AVANZADA ══ */
+.cfg-adv-toggle{margin-top:1rem;cursor:pointer;font-size:.8rem;font-weight:600;color:var(--muted);
+  display:flex;align-items:center;gap:.45rem;padding:.5rem 0;border-top:1px solid var(--border);user-select:none}
+.cfg-adv-toggle:hover{color:var(--text)}
+.cfg-adv-toggle #advArrow{transition:transform .18s;display:inline-block}
+.cfg-adv-toggle.open #advArrow{transform:rotate(90deg)}
+.cfg-adv-hint{font-weight:400;font-size:.72rem;color:var(--muted);opacity:.7;margin-left:auto}
+.cfg-adv{display:none;padding-top:.35rem}
+.cfg-adv.open{display:block}
+.lbl-opt{font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0}
+.rubric-box{background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:.75rem .9rem;margin-top:.85rem}
+.rubric-hd{font-size:.78rem;font-weight:700;margin-bottom:.6rem}
+.rubric-hd span{font-weight:400;color:var(--muted);font-size:.72rem}
+.rubric-row{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+.rubric-row label{font-size:.78rem;color:var(--muted);display:flex;align-items:center;gap:.4rem}
+.rubric-row input{width:58px;background:var(--s1);border:1px solid var(--border);color:var(--text);
+  border-radius:6px;padding:.3rem .4rem;font-family:'IBM Plex Mono',monospace;font-size:.8rem;text-align:right}
+.rubric-sum{font-family:'IBM Plex Mono',monospace;font-size:.78rem;color:var(--green);margin-left:auto}
+.rubric-sum.bad{color:var(--red)}
+.cfg-check{display:flex;gap:.6rem;align-items:flex-start;margin-top:.9rem;font-size:.8rem;color:var(--muted);cursor:pointer;line-height:1.55}
+.cfg-check input{margin-top:2px;accent-color:var(--accent);width:15px;height:15px;flex-shrink:0}
+.cfg-check strong{color:var(--text)}
+
+/* ══ ANÁLISIS DETALLADO POR EJERCICIO ══ */
+.ex-block{border:1px solid var(--border);border-radius:10px;margin-bottom:.9rem;overflow:hidden;background:var(--s2)}
+.ex-block.correcto{border-left:3px solid var(--green)}
+.ex-block.parcial{border-left:3px solid var(--gold)}
+.ex-block.incorrecto{border-left:3px solid var(--red)}
+.ex-block.no_resuelto{border-left:3px solid var(--muted)}
+.ex-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;
+  padding:.58rem .82rem;background:var(--s3);border-bottom:1px solid var(--border)}
+.ex-head strong{font-size:.87rem}
+.ex-pts{font-family:'IBM Plex Mono',monospace;font-size:.76rem;color:var(--text);
+  background:var(--s1);border-radius:20px;padding:.15rem .6rem;white-space:nowrap}
+.ex-body{padding:.7rem .82rem}
+.ex-sub{font-family:'IBM Plex Mono',monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:.09em;
+  color:var(--muted);margin:.7rem 0 .3rem}
+.ex-sub:first-child{margin-top:0}
+.ex-quote{font-family:'IBM Plex Mono',monospace;font-size:.76rem;line-height:1.75;
+  background:var(--s1);border-radius:7px;padding:.5rem .7rem;white-space:pre-wrap;word-break:break-word;color:#c9d6ea}
+.ex-steps{list-style:none;counter-reset:st;font-size:.79rem;line-height:1.6}
+.ex-steps li{counter-increment:st;padding:.22rem 0 .22rem 1.7rem;position:relative;color:#b9c7dd}
+.ex-steps li::before{content:counter(st);position:absolute;left:0;top:.28rem;
+  width:1.15rem;height:1.15rem;border-radius:50%;background:var(--blue-dim);color:var(--blue);
+  font-family:'IBM Plex Mono',monospace;font-size:.62rem;display:flex;align-items:center;justify-content:center}
+.ex-res{font-family:'IBM Plex Mono',monospace;font-size:.82rem;color:var(--green);
+  background:var(--green-dim);border-radius:6px;padding:.32rem .62rem;display:inline-block;margin-top:.35rem}
+.err-item{border-left:2px solid var(--red);background:var(--red-dim);border-radius:0 7px 7px 0;
+  padding:.52rem .7rem;margin-bottom:.5rem}
+.err-item.leve{border-left-color:var(--gold);background:var(--gold-dim)}
+.err-item.moderado{border-left-color:#fb923c;background:rgba(251,146,60,.1)}
+.err-item.arrastre{border-left-color:var(--muted);background:rgba(122,139,168,.08)}
+.err-top{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.35rem}
+.err-chip{font-family:'IBM Plex Mono',monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:.06em;
+  padding:.1rem .45rem;border-radius:4px;background:var(--s1);color:var(--muted);border:1px solid var(--border)}
+.err-chip.grave{color:var(--red);border-color:var(--red)}
+.err-line{font-family:'IBM Plex Mono',monospace;font-size:.76rem;color:#ffd7d7;
+  background:rgba(0,0,0,.28);border-radius:5px;padding:.24rem .5rem;margin-bottom:.35rem;word-break:break-word}
+.err-txt{font-size:.79rem;line-height:1.6;color:#d5dded;margin-bottom:.22rem}
+.err-txt b{color:#fff}
+.err-fix{font-size:.78rem;line-height:1.6;color:var(--green);background:var(--green-dim);
+  border-radius:6px;padding:.3rem .58rem;margin-top:.3rem;font-family:'IBM Plex Mono',monospace}
+.ok-list{list-style:none;font-size:.79rem;line-height:1.6;color:#9fe0b8}
+.ok-list li{padding:.16rem 0 .16rem 1.15rem;position:relative}
+.ok-list li::before{content:'✓';position:absolute;left:0;color:var(--green)}
+.pts-just{font-size:.75rem;color:var(--muted);line-height:1.55;margin-top:.5rem;
+  border-top:1px dashed var(--border);padding-top:.45rem}
+.legib-bar{display:flex;gap:.5rem;align-items:center;font-size:.78rem;color:var(--muted);
+  background:var(--s2);border-radius:7px;padding:.45rem .7rem;margin-bottom:.9rem}
+.legib-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.diag-list{list-style:none;font-size:.8rem;line-height:1.65;color:#b0bdd4}
+.diag-list li{padding:.2rem 0 .2rem 1.1rem;position:relative}
+.diag-list li::before{content:'→';position:absolute;left:0;color:var(--accent)}
+.score-warn{font-size:.72rem;color:var(--gold);background:var(--gold-dim);border-radius:6px;
+  padding:.3rem .6rem;margin-top:.4rem;line-height:1.5}
+
+/* ══ MEMORIA DE CRITERIOS ══ */
+.crit-badge{font-family:'IBM Plex Mono',monospace;font-size:.65rem;background:var(--accent);
+  color:#fff;border-radius:20px;padding:.1rem .55rem;margin-left:.5rem;vertical-align:middle}
+.crit-intro{font-size:.85rem;line-height:1.7;color:var(--muted);max-width:70ch}
+.crit-intro strong{color:var(--text)}
+.crit-form{margin-top:1rem}
+.crit-form textarea{width:100%;background:var(--s2);border:1px solid var(--border);color:var(--text);
+  border-radius:9px;padding:.7rem .85rem;font-family:'Inter',sans-serif;font-size:.85rem;line-height:1.6;resize:vertical}
+.crit-form textarea:focus{outline:none;border-color:var(--accent)}
+.crit-actions{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.6rem}
+.crit-item{background:var(--s2);border:1px solid var(--border);border-left:3px solid var(--accent);
+  border-radius:8px;padding:.62rem .82rem;margin-top:.55rem}
+.crit-txt{font-size:.85rem;line-height:1.6}
+.crit-meta{display:flex;justify-content:space-between;align-items:center;margin-top:.4rem;
+  font-family:'IBM Plex Mono',monospace;font-size:.66rem;color:var(--muted)}
+.crit-meta button{background:none;border:none;color:var(--red);font-size:.66rem;cursor:pointer;
+  font-family:'IBM Plex Mono',monospace;padding:0}
+.crit-empty{font-size:.83rem;color:var(--muted);background:var(--s2);border:1px dashed var(--border);
+  border-radius:8px;padding:.9rem;margin-top:.75rem;line-height:1.6}
+
+/* ══ INFORME IMPRIMIBLE ══ */
+#printReport{display:none}
+
+/* ══ PRINT ══ */
+@media print{
+  @page{margin:14mm 12mm}
+  html,body{background:#fff!important;height:auto!important}
+  body>*:not(#printReport){display:none!important}
+  #printReport{display:block!important;background:#fff;color:#111;
+    font-family:'Inter',sans-serif;font-size:10.5pt;line-height:1.5}
+  #printReport *{color:#111!important;background:transparent!important;box-shadow:none!important}
+  .pr-cover{border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:18px}
+  .pr-cover h1{font-family:'Playfair Display',serif;font-size:20pt;margin-bottom:4px}
+  .pr-cover .pr-meta{font-family:'IBM Plex Mono',monospace;font-size:8.5pt;color:#555!important}
+  .pr-tablewrap{margin-bottom:22px}
+  .pr-table{width:100%;border-collapse:collapse;font-size:9pt}
+  .pr-table th,.pr-table td{border:1px solid #999;padding:4px 6px;text-align:left}
+  .pr-table th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:8pt;text-transform:uppercase;letter-spacing:.05em}
+  .pr-exam{break-before:page;page-break-before:always}
+  .pr-exam h2{font-family:'Playfair Display',serif;font-size:14pt;border-bottom:1px solid #111;
+    padding-bottom:4px;margin-bottom:3px}
+  .pr-exam .pr-sub{font-family:'IBM Plex Mono',monospace;font-size:8.5pt;color:#555!important;margin-bottom:12px}
+  .pr-ex{border:1px solid #bbb;border-radius:4px;padding:8px 10px;margin-bottom:10px;break-inside:avoid;page-break-inside:avoid}
+  .pr-ex-h{display:flex;justify-content:space-between;font-weight:700;font-size:10.5pt;
+    border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:6px}
+  .pr-lbl{font-family:'IBM Plex Mono',monospace;font-size:7.5pt;text-transform:uppercase;
+    letter-spacing:.08em;color:#666!important;margin:7px 0 2px}
+  .pr-mono{font-family:'IBM Plex Mono',monospace;font-size:9pt;white-space:pre-wrap;
+    border-left:2px solid #ccc;padding-left:7px;line-height:1.6}
+  .pr-err{border-left:3px solid #111;padding:5px 8px;margin-bottom:6px;break-inside:avoid}
+  .pr-err .pr-tag{font-family:'IBM Plex Mono',monospace;font-size:7.5pt;text-transform:uppercase;
+    border:1px solid #666;border-radius:3px;padding:0 4px;margin-right:5px}
+  .pr-steps{margin:0 0 0 16px;font-size:9.5pt;line-height:1.6}
+  .pr-foot{margin-top:14px;padding-top:6px;border-top:1px solid #ccc;
+    font-size:8pt;color:#666!important;font-family:'IBM Plex Mono',monospace}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">∑</div>
+    <div class="brand-text">
+      <strong>EduCorrector IA</strong>
+      <span>Corrector inteligente de exámenes</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="chip beta">🧪 Beta gratuita</span>
+    <span class="chip privacy">🔒 Sin guardar datos</span>
+    <span class="chip" id="proxyChip">⚙️ Configurando</span>
+    <span class="fb-counter" onclick="switchTab('valoracion')" title="Ver valoraciones recibidas">
+      ⭐ <span id="fbCounterNum">0</span> valoraciones
+    </span>
+  </div>
+</div>
+
+<!-- TAB NAVIGATION -->
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('corrector')" id="tab-corrector">
+    <span class="ti">📷</span> Corregir Exámenes
+  </button>
+  <button class="tab-btn" onclick="switchTab('recomendaciones')" id="tab-recomendaciones">
+    <span class="ti">📋</span> Recomendaciones para la Revisión
+  </button>
+  <button class="tab-btn" onclick="switchTab('privacidad')" id="tab-privacidad">
+    <span class="ti">🔒</span> Privacidad y Protección de Datos
+  </button>
+  <button class="tab-btn" onclick="switchTab('valoracion')" id="tab-valoracion">
+    <span class="ti">⭐</span> Valoraciones y Mejoras
+  </button>
+</nav>
+
+<!-- ═══════════════════════════════════════════
+     PAGE 1: CORRECTOR
+═══════════════════════════════════════════ -->
+<div class="page active" id="page-corrector">
+<div class="main">
+
+  <div class="hero">
+    <h1>Corrige exámenes escritos<br>con <em>Inteligencia Artificial</em></h1>
+    <p>Sube entre 1 y 50 fotos de exámenes escritos a mano. La IA los analiza, detecta errores y califica con la escala oficial de tu país y nivel educativo.</p>
+    <div class="hero-badges">
+      <span class="hb">📷 Hasta 50 exámenes</span>
+      <span class="hb">🌎 19 países · Iberoamérica y EE.UU.</span>
+      <span class="hb">📐 Todos los niveles</span>
+      <span class="hb">🔒 Sin guardar datos personales</span>
+    </div>
+  </div>
+
+  <!-- CONFIG -->
+  <div class="config-card">
+    <div class="cfg-head">⚙️ Configuración del examen</div>
+    <div class="row2">
+      <div class="cfg-g">
+        <label>🌎 País</label>
+        <select id="cfgCountry" onchange="onCountryChange()">
+          <optgroup label="Sudamérica">
+            <option value="CO">🇨🇴 Colombia</option>
+            <option value="AR">🇦🇷 Argentina</option>
+            <option value="PE">🇵🇪 Perú</option>
+            <option value="CL">🇨🇱 Chile</option>
+            <option value="VE">🇻🇪 Venezuela</option>
+            <option value="EC">🇪🇨 Ecuador</option>
+            <option value="BO">🇧🇴 Bolivia</option>
+            <option value="PY">🇵🇾 Paraguay</option>
+            <option value="UY">🇺🇾 Uruguay</option>
+          </optgroup>
+          <optgroup label="Centroamérica y Caribe">
+            <option value="MX">🇲🇽 México</option>
+            <option value="CU">🇨🇺 Cuba</option>
+            <option value="GT">🇬🇹 Guatemala</option>
+            <option value="CR">🇨🇷 Costa Rica</option>
+            <option value="PA">🇵🇦 Panamá</option>
+            <option value="DO">🇩🇴 Rep. Dominicana</option>
+          </optgroup>
+          <optgroup label="Europa Ibérica">
+            <option value="ES">🇪🇸 España</option>
+            <option value="PT">🇵🇹 Portugal</option>
+          </optgroup>
+          <optgroup label="América del Norte">
+            <option value="US">🇺🇸 Estados Unidos</option>
+          </optgroup>
+          <optgroup label="Otros">
+            <option value="BR">🇧🇷 Brasil</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="cfg-g">
+        <label>🎓 Nivel educativo</label>
+        <select id="cfgLevel" onchange="onLevelChange()"></select>
+      </div>
+    </div>
+    <div>
+      <div id="scalePreview" class="scale-preview">
+        Escala: <b id="scaleName">—</b> · Aprobatorio: <b id="scalePass">—</b>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="cfg-g">
+        <label>📚 Materia</label>
+        <input type="text" id="cfgSubject" value="Matemáticas" placeholder="Ej: Álgebra">
+      </div>
+      <div class="cfg-g">
+        <label>🌐 Idioma del informe</label>
+        <select id="cfgLang">
+          <option value="español" selected>Español</option>
+          <option value="inglés">Inglés</option>
+          <option value="portugués">Portugués</option>
+        </select>
+      </div>
+      <div class="cfg-g">
+        <label>✍️ Estilo de retroalimentación</label>
+        <select id="cfgFeedback">
+          <option value="detallada" selected>Detallada (por ejercicio)</option>
+          <option value="resumida">Resumida (errores clave)</option>
+          <option value="motivacional">Motivacional (tono positivo)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="cfg-adv-toggle" onclick="toggleAdv()">
+      <span id="advArrow">▸</span> Rigor de la corrección y rúbrica
+      <span class="cfg-adv-hint">profundidad del análisis · reparto de puntos · anonimato</span>
+    </div>
+    <div class="cfg-adv" id="cfgAdv">
+      <div class="row3">
+        <div class="cfg-g">
+          <label>🔬 Profundidad del análisis</label>
+          <select id="cfgRigor">
+            <option value="doble" selected>Máxima — transcribe y luego corrige (2 pasadas)</option>
+            <option value="alto">Alta — razonamiento extendido (1 pasada)</option>
+            <option value="estandar">Estándar — más rápida y económica</option>
+          </select>
+        </div>
+        <div class="cfg-g">
+          <label>⚙️ Motor</label>
+          <select id="cfgModel">
+            <option value="claude-sonnet-4-5" selected>Sonnet 4.5 (el que ya usabas)</option>
+            <option value="claude-sonnet-5">Sonnet 5</option>
+            <option value="claude-opus-5">Opus 5 — máxima precisión</option>
+          </select>
+        </div>
+        <div class="cfg-g">
+          <label>🔢 Nº de ejercicios <span class="lbl-opt">(opcional)</span></label>
+          <input type="number" id="cfgNumEx" min="0" max="30" placeholder="auto" value="">
+        </div>
+      </div>
+
+      <div class="rubric-box">
+        <div class="rubric-hd">Rúbrica de crédito parcial <span>— cómo se reparten los puntos dentro de cada ejercicio</span></div>
+        <div class="rubric-row">
+          <label>Planteamiento <input type="number" id="rbPlan" value="30" min="0" max="100" oninput="syncRubric()">%</label>
+          <label>Procedimiento <input type="number" id="rbProc" value="50" min="0" max="100" oninput="syncRubric()">%</label>
+          <label>Resultado <input type="number" id="rbRes" value="20" min="0" max="100" oninput="syncRubric()">%</label>
+          <span class="rubric-sum" id="rbSum">= 100%</span>
+        </div>
+      </div>
+
+      <label class="cfg-check">
+        <input type="checkbox" id="cfgAnon">
+        <span><strong>Modo anónimo</strong> — el corrector no transcribe ni devuelve el nombre del estudiante en ningún campo del informe.</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- UPLOAD -->
+  <div class="upload-zone" id="uploadZone">
+    <input type="file" id="fileInput" accept="image/*" multiple onchange="handleFiles(this.files)">
+    <div class="uz-icon">📂</div>
+    <div class="uz-title">Arrastra las imágenes aquí</div>
+    <div class="uz-sub">JPG · PNG · HEIC — máximo 50 exámenes por sesión · Las imágenes no se almacenan</div>
+    <div id="fileBadge" class="file-badge" style="display:none">
+      ✓ <span id="fileCount">0 exámenes</span> listos para corregir
+    </div>
+  </div>
+
+  <!-- ACTION BAR -->
+  <div class="action-bar">
+    <div class="action-left">
+      <button class="btn btn-grad" id="gradeBtn" onclick="gradeAll()" disabled>🤖 Corregir todo</button>
+      <button class="btn btn-outline btn-sm" onclick="clearAll()">✕ Limpiar</button>
+    </div>
+    <div class="action-right">
+      <button class="btn btn-outline btn-sm" onclick="printReport()" id="printBtn" style="display:none">🖨️ Informe PDF</button>
+      <button class="btn btn-outline btn-sm" onclick="exportCSV()" id="csvBtn" style="display:none">⬇️ Excel / CSV</button>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-head"><span id="progText">Preparando...</span><span id="progPct">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card"><div class="stat-val" id="sTotal" style="color:var(--text)">—</div><div class="stat-lbl">Corregidos</div></div>
+    <div class="stat-card"><div class="stat-val" id="sAvg" style="color:var(--blue)">—</div><div class="stat-lbl">Promedio</div></div>
+    <div class="stat-card"><div class="stat-val" id="sPass" style="color:var(--green)">—</div><div class="stat-lbl">Aprobaron</div></div>
+    <div class="stat-card"><div class="stat-val" id="sFail" style="color:var(--red)">—</div><div class="stat-lbl">Reprobaron</div></div>
+    <div class="stat-card"><div class="stat-val" id="sHigh" style="color:var(--green)">—</div><div class="stat-lbl">Nota más alta</div></div>
+    <div class="stat-card"><div class="stat-val" id="sLow" style="color:var(--red)">—</div><div class="stat-lbl">Nota más baja</div></div>
+  </div>
+
+  <!-- GRID -->
+  <!-- VALOR PEDAGÓGICO INDIVIDUAL -->
+  <div class="valor-banner" id="valorBanner">
+    <div class="vb-icon">🎯</div>
+    <div><strong>Valor pedagógico individual:</strong> Esta corrección no solo asigna una nota — identifica exactamente en qué punto del proceso matemático se encuentra cada estudiante. Use el análisis por ejercicio para diseñar planes de refuerzo personalizados y hacer seguimiento real del aprendizaje individual.</div>
+  </div>
+  <!-- RESUMEN DE SESIÓN -->
+  <div class="session-summary" id="sessionSummary">
+    <div class="ss-head">
+      <div class="ss-title">Resumen de la sesión</div>
+      <button class="btn btn-outline btn-sm" onclick="openFeedback(null)">⭐ Valorar esta corrección</button>
+    </div>
+    <div class="ss-grid">
+      <div class="ss-item"><div class="ss-val" id="ss1" style="color:var(--blue)">—</div><div class="ss-lbl">Exámenes</div></div>
+      <div class="ss-item"><div class="ss-val" id="ss2" style="color:var(--green)">—</div><div class="ss-lbl">Tasa aprobación</div></div>
+      <div class="ss-item"><div class="ss-val" id="ss3" style="color:var(--gold)">—</div><div class="ss-lbl">Promedio</div></div>
+    </div>
+  </div>
+  <div id="examGrid" class="exam-grid"></div>
+  <div id="emptyState" class="empty-state">
+    <div class="ei">🗂️</div>
+    <p>Selecciona país y nivel, luego sube las fotos de los exámenes para comenzar</p>
+  </div>
+
+</div>
+</div><!-- /page corrector -->
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 2: RECOMENDACIONES PARA LA REVISIÓN
+═══════════════════════════════════════════ -->
+<div class="page" id="page-recomendaciones">
+<div class="static-wrap">
+
+  <div class="static-hero">
+    <h2>Recomendaciones para<br><em>una revisión exitosa</em></h2>
+    <p>Para que la inteligencia artificial pueda leer, interpretar y calificar correctamente un examen escrito a mano, tanto el enunciado como el desarrollo del estudiante deben cumplir ciertos criterios de legibilidad y presentación. Estas pautas son fruto de experiencia docente real y le ayudarán a obtener resultados más precisos.</p>
+  </div>
+
+  <div class="alert success">
+    <div class="ai">💡</div>
+    <div>Un examen bien presentado no solo facilita la revisión por IA, sino que también refleja el orden mental del estudiante y es una competencia que debe cultivarse desde los primeros niveles educativos.</div>
+  </div>
+
+  <!-- SECCIÓN 1: LEGIBILIDAD -->
+  <div class="rec-section">
+    <div class="rec-section-title">📖 Legibilidad y escritura</div>
+    <div class="rec-grid">
+      <div class="rec-card ok">
+        <div class="rec-icon">✍️</div>
+        <div class="rec-title">Letra clara y uniforme</div>
+        <div class="rec-desc">La escritura debe ser legible para cualquier lector, no solo para el propio estudiante. Los trazos deben tener tamaño consistente y separación adecuada entre palabras y símbolos matemáticos.</div>
+        <div class="rec-tip ok">✓ Esencial para que la IA reconozca correctamente los símbolos</div>
+      </div>
+      <div class="rec-card ok">
+        <div class="rec-icon">🖊️</div>
+        <div class="rec-title">Tono de tinta adecuado</div>
+        <div class="rec-desc">Usar bolígrafo o lápiz con trazo firme y de color oscuro (negro o azul). Evitar lapiceros de punta muy fina que produzcan trazos grises o casi invisibles. El contraste con el papel es fundamental.</div>
+        <div class="rec-tip ok">✓ El contraste alto mejora el reconocimiento óptico</div>
+      </div>
+      <div class="rec-card warn">
+        <div class="rec-icon">🔢</div>
+        <div class="rec-title">Números y símbolos distinguibles</div>
+        <div class="rec-desc">Diferenciar con claridad: el 1 del 7, el 0 del 6, el 2 del Z, el 5 del S. En matemáticas, confundir un signo o un exponente puede cambiar completamente el resultado de un ejercicio.</div>
+        <div class="rec-tip warn">⚠ Fuente frecuente de errores de interpretación</div>
+      </div>
+      <div class="rec-card warn">
+        <div class="rec-icon">📐</div>
+        <div class="rec-title">Fracciones y exponentes bien trazados</div>
+        <div class="rec-desc">La línea de fracción debe ser horizontal y clara. Los exponentes deben escribirse visiblemente más pequeños y elevados. No compactar expresiones hasta hacerlas ambiguas.</div>
+        <div class="rec-tip warn">⚠ Un exponente mal trazado puede interpretarse como multiplicación</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN 2: ORDEN Y PRESENTACIÓN -->
+  <div class="rec-section">
+    <div class="rec-section-title">📋 Orden y presentación del examen</div>
+    <div class="checklist">
+      <div class="chk-item">
+        <div class="chk-icon">✅</div>
+        <div class="chk-body">
+          <strong>Enunciados completos y bien separados</strong>
+          <span>Cada pregunta debe estar claramente numerada y separada de las demás. El enunciado debe leerse completo antes del desarrollo de la respuesta, sin mezclar preguntas distintas en el mismo espacio.</span>
+        </div>
+      </div>
+      <div class="chk-item">
+        <div class="chk-icon">✅</div>
+        <div class="chk-body">
+          <strong>Desarrollo paso a paso, en orden descendente</strong>
+          <span>El procedimiento debe seguir una secuencia lógica de arriba hacia abajo y de izquierda a derecha. Evitar respuestas dispersas por el papel, con flechas que salten entre zonas. La IA lee en orden de lectura natural.</span>
+        </div>
+      </div>
+      <div class="chk-item">
+        <div class="chk-icon">✅</div>
+        <div class="chk-body">
+          <strong>Resultados y conclusiones claramente señalados</strong>
+          <span>Encerrar o subrayar la respuesta final de cada ejercicio. Indicar con la palabra "R/" o "= " el resultado definitivo. Esto permite que la IA identifique correctamente qué considera el estudiante como su respuesta.</span>
+        </div>
+      </div>
+      <div class="chk-item">
+        <div class="chk-icon">✅</div>
+        <div class="chk-body">
+          <strong>Gráficas y diagramas con etiquetas legibles</strong>
+          <span>Si el examen incluye gráficas, los ejes deben estar claramente etiquetados con escala y unidades. Los puntos o curvas deben estar marcados. Una gráfica sin rótulos es imposible de evaluar con precisión.</span>
+        </div>
+      </div>
+      <div class="chk-item">
+        <div class="chk-icon">✅</div>
+        <div class="chk-body">
+          <strong>Nombre del estudiante en lugar visible</strong>
+          <span>Escribir el nombre completo en la parte superior de cada hoja, no solo en la primera. Esto permite que el sistema identifique el examen incluso si las hojas se fotografían por separado.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN 3: LO QUE DIFICULTA LA REVISIÓN -->
+  <div class="rec-section">
+    <div class="rec-section-title">⚠️ Situaciones que dificultan o impiden la revisión automática</div>
+    <div class="rec-grid">
+      <div class="rec-card bad">
+        <div class="rec-icon">🚫</div>
+        <div class="rec-title">Tachones y borrones excesivos</div>
+        <div class="rec-desc">Los tachones borran parte del razonamiento y hacen imposible distinguir qué fue intencional y qué fue corregido. Si se comete un error, trazar una línea simple y continuar, sin rellenar con garabatos.</div>
+        <div class="rec-tip bad">✗ Impide leer el procedimiento previo al error</div>
+      </div>
+      <div class="rec-card bad">
+        <div class="rec-icon">🚫</div>
+        <div class="rec-title">Escritura muy pequeña o comprimida</div>
+        <div class="rec-desc">Textos con letra minúscula, símbolos matemáticos apretados o expresiones escritas en un solo renglón dificultan la interpretación. La IA necesita reconocer cada elemento por separado.</div>
+        <div class="rec-tip bad">✗ Reduce significativamente la precisión del análisis</div>
+      </div>
+      <div class="rec-card bad">
+        <div class="rec-icon">🚫</div>
+        <div class="rec-title">Uso de corrector líquido (liquid paper)</div>
+        <div class="rec-desc">El corrector líquido genera reflexiones de luz que distorsionan la imagen fotográfica. También borra el error que podría ser objeto de retroalimentación pedagógica parcial.</div>
+        <div class="rec-tip bad">✗ Genera artefactos visuales en la fotografía</div>
+      </div>
+      <div class="rec-card bad">
+        <div class="rec-icon">🚫</div>
+        <div class="rec-title">Fotografías con sombras, reflejos o ángulos oblicuos</div>
+        <div class="rec-desc">La imagen debe capturarse en paralelo a la hoja, con buena iluminación uniforme. Las sombras del dedo, el destello del flash o tomar la foto en diagonal distorsionan el texto escrito.</div>
+        <div class="rec-tip bad">✗ El problema no es el examen, sino la fotografía</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN 4: CHECKLIST PARA EL PROFESOR -->
+  <div class="rec-section">
+    <div class="rec-section-title">📸 Checklist antes de subir las imágenes</div>
+    <div class="alert info">
+      <div class="ai">📌</div>
+      <div>Revise esta lista antes de fotografiar y subir los exámenes. Un minuto de verificación previo puede evitar resultados imprecisos en toda la corrección del grupo.</div>
+    </div>
+    <div class="checklist">
+      <div class="chk-item"><div class="chk-icon">📷</div>
+        <div class="chk-body"><strong>Iluminación uniforme, sin flash directo</strong>
+        <span>Fotografiar en un ambiente bien iluminado con luz natural o artificial difusa. Evitar el flash del celular, que genera brillos blancos sobre el papel.</span></div>
+      </div>
+      <div class="chk-item"><div class="chk-icon">📐</div>
+        <div class="chk-body"><strong>Hoja completamente visible y recta</strong>
+        <span>La hoja debe ocupar la mayor parte del encuadre, sin partes cortadas. El ángulo de la cámara debe ser perpendicular a la hoja para evitar distorsión trapezoidal.</span></div>
+      </div>
+      <div class="chk-item"><div class="chk-icon">🔍</div>
+        <div class="chk-body"><strong>Resolución suficiente para leer el texto</strong>
+        <span>Verificar que la imagen sea nítida ampliando la foto antes de subirla. Si el texto se ve borroso al ampliar, la cámara no enfocó correctamente.</span></div>
+      </div>
+      <div class="chk-item"><div class="chk-icon">🗂️</div>
+        <div class="chk-body"><strong>Un examen por imagen (o varias hojas del mismo estudiante)</strong>
+        <span>Si un estudiante usa dos hojas, fotografiarlas juntas o subir ambas imágenes consecutivas. No mezclar hojas de distintos estudiantes en la misma foto.</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div><!-- /page recomendaciones -->
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 3: PRIVACIDAD Y PROTECCIÓN DE DATOS
+═══════════════════════════════════════════ -->
+<div class="page" id="page-privacidad">
+<div class="static-wrap">
+
+  <div class="static-hero">
+    <h2>Privacidad y<br><em>Protección de Datos</em></h2>
+    <p>La identidad de los estudiantes es información sensible. Esta plataforma ha sido diseñada para cumplir con los principios de minimización de datos y privacidad por diseño, garantizando que ninguna información personal sea almacenada, vendida ni compartida con terceros.</p>
+  </div>
+
+  <div class="alert teal">
+    <div class="ai">🔒</div>
+    <div><strong>Principio fundamental:</strong> Las imágenes de los exámenes se procesan en tiempo real para generar la corrección y luego son descartadas automáticamente. En ningún momento se almacenan en un servidor, base de datos o sistema de archivos externo.</div>
+  </div>
+
+  <!-- BLOQUE 1: QUÉ OCURRE CON LAS IMÁGENES -->
+  <div class="priv-block">
+    <div class="priv-block-head">
+      <div class="priv-block-icon pi-teal">📸</div>
+      <div>
+        <div class="priv-block-title">¿Qué ocurre con las imágenes del examen?</div>
+        <div class="priv-block-sub">Ciclo de vida de los datos de imagen</div>
+      </div>
+    </div>
+    <ul class="priv-list">
+      <li><strong>Permanecen en su dispositivo:</strong> La imagen se carga en la memoria del navegador de su computador o celular. No se envía a ningún servidor de almacenamiento.</li>
+      <li><strong>Se envían solo para análisis:</strong> La imagen se transmite de forma cifrada (HTTPS) a la API de Anthropic Claude únicamente para generar la corrección. Este envío es equivalente a hacer una consulta en Google.</li>
+      <li><strong>Anthropic no las almacena:</strong> Según la política de la API de Anthropic, las imágenes enviadas a través de la API no se utilizan para entrenar modelos ni se retienen más allá del tiempo necesario para generar la respuesta.</li>
+      <li><strong>Se eliminan al cerrar o limpiar:</strong> Al hacer clic en "Limpiar" o cerrar el navegador, las imágenes desaparecen de la memoria. No hay caché, no hay base de datos local, no hay rastro.</li>
+    </ul>
+  </div>
+
+  <!-- BLOQUE 2: TABLA DE DATOS -->
+  <div class="priv-block">
+    <div class="priv-block-head">
+      <div class="priv-block-icon pi-green">📊</div>
+      <div>
+        <div class="priv-block-title">¿Qué datos se procesan y cuáles no?</div>
+        <div class="priv-block-sub">Inventario de datos por tipo</div>
+      </div>
+    </div>
+    <table class="priv-table">
+      <thead>
+        <tr><th>Dato</th><th>¿Se almacena?</th><th>¿Cómo se trata?</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Imagen del examen escrito</td>
+          <td><span class="tag-no">NO</span></td>
+          <td>Solo en memoria RAM del navegador durante la sesión</td>
+        </tr>
+        <tr>
+          <td>Nombre del estudiante (si aparece en el examen)</td>
+          <td><span class="tag-session">Solo sesión</span></td>
+          <td>La IA lo lee para el informe, pero no se guarda al cerrar</td>
+        </tr>
+        <tr>
+          <td>Calificaciones y análisis generados</td>
+          <td><span class="tag-session">Solo sesión</span></td>
+          <td>Visibles hasta que se limpia o cierra el navegador</td>
+        </tr>
+        <tr>
+          <td>Configuración del examen (país, nivel, materia)</td>
+          <td><span class="tag-session">Solo sesión</span></td>
+          <td>Parámetros de configuración en memoria local</td>
+        </tr>
+        <tr>
+          <td>Datos de identidad del profesor</td>
+          <td><span class="tag-no">NO</span></td>
+          <td>No se solicita registro ni inicio de sesión</td>
+        </tr>
+        <tr>
+          <td>Cookies o rastreadores publicitarios</td>
+          <td><span class="tag-no">NO</span></td>
+          <td>Esta aplicación no usa cookies de seguimiento</td>
+        </tr>
+        <tr>
+          <td>Datos anonimizados de uso (estadísticas)</td>
+          <td><span class="tag-anon">Anonimizado</span></td>
+          <td>Solo para mejorar el servicio, sin identificadores personales</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- BLOQUE 3: RECOMENDACIONES AL PROFESOR -->
+  <div class="priv-block">
+    <div class="priv-block-icon pi-gold" style="display:inline-flex;margin-bottom:.85rem"></div>
+    <div class="priv-block-head">
+      <div class="priv-block-icon pi-gold">🏫</div>
+      <div>
+        <div class="priv-block-title">Recomendaciones para el profesor sobre protección de datos</div>
+        <div class="priv-block-sub">Buenas prácticas antes, durante y después de la corrección</div>
+      </div>
+    </div>
+    <ul class="priv-list">
+      <li><strong>Informe a sus estudiantes:</strong> Comunique previamente que los exámenes serán revisados con asistencia de IA. En muchos sistemas educativos, esto requiere consentimiento informado, especialmente en menores de edad.</li>
+      <li><strong>Opción de anonimización manual:</strong> Si prefiere mayor privacidad, puede cubrir los nombres en los exámenes físicos antes de fotografiarlos. La IA calificará el contenido igualmente; usted asigna la nota al estudiante correspondiente en su registro.</li>
+      <li><strong>No comparta capturas de pantalla:</strong> Los resultados visibles en pantalla muestran nombres. Evite compartir o publicar esas capturas en grupos de WhatsApp, redes sociales u otros canales no seguros.</li>
+      <li><strong>Exporte el CSV con cuidado:</strong> El archivo CSV exportado contiene nombres y calificaciones. Trátelo como un documento confidencial: guárdelo en carpeta protegida y no lo envíe por correo sin cifrado.</li>
+      <li><strong>Menores de edad requieren mayor cuidado:</strong> En primaria y secundaria, los datos de menores están protegidos por legislaciones específicas (COPPA en EE.UU., LOPD en España, Ley 1581 en Colombia). La opción de anonimizar es especialmente recomendable en estos niveles.</li>
+    </ul>
+  </div>
+
+  <!-- BLOQUE 4: MARCO LEGAL -->
+  <div class="priv-block">
+    <div class="priv-block-head">
+      <div class="priv-block-icon pi-purple">⚖️</div>
+      <div>
+        <div class="priv-block-title">Marco normativo de referencia</div>
+        <div class="priv-block-sub">Leyes de protección de datos aplicables según región</div>
+      </div>
+    </div>
+    <ul class="priv-list">
+      <li><strong>Colombia — Ley 1581 de 2012:</strong> Protección de datos personales. Los datos de menores requieren autorización del representante legal. El tratamiento debe tener finalidad legítima, explícita y limitada.</li>
+      <li><strong>España y UE — RGPD / GDPR:</strong> Reglamento General de Protección de Datos. Aplica el principio de minimización: solo deben procesarse los datos estrictamente necesarios para la finalidad declarada.</li>
+      <li><strong>México — LFPDPPP:</strong> Ley Federal de Protección de Datos Personales en Posesión de los Particulares. Requiere aviso de privacidad y consentimiento del titular.</li>
+      <li><strong>EE.UU. — FERPA y COPPA:</strong> FERPA protege los registros educativos de estudiantes. COPPA protege la información de menores de 13 años en entornos digitales.</li>
+      <li><strong>Brasil — LGPD:</strong> Lei Geral de Proteção de Dados. Requiere base legal para el tratamiento y garantías especiales para datos de menores.</li>
+    </ul>
+  </div>
+
+  <div class="alert purple">
+    <div class="ai">📩</div>
+    <div><strong>¿Preguntas sobre privacidad?</strong> Si usted es un coordinador académico o directivo que necesita evaluar la compatibilidad de esta herramienta con las políticas de datos de su institución, puede solicitar una descripción técnica detallada del flujo de datos escribiendo al administrador de la plataforma.</div>
+  </div>
+
+</div>
+</div><!-- /page privacidad -->
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 4: VALORACIONES Y MEJORAS
+═══════════════════════════════════════════ -->
+<div class="page" id="page-valoracion">
+<div class="static-wrap">
+
+  <div class="static-hero">
+    <h2>Valoraciones y<br><em>Mejoras del Asistente</em></h2>
+    <p>Esta herramienta está en <strong>fase beta gratuita</strong>. Cada valoración que envía un profesor es información directa que usamos para mejorar la precisión de la corrección, el lenguaje del informe y la experiencia general. Su opinión construye el producto.</p>
+  </div>
+
+  <div class="alert info">
+    <div class="ai">🧪</div>
+    <div><strong>¿Por qué es gratis ahora?</strong> Porque necesitamos validación real de uso en aulas reales. Los profesores que usen y valoren la herramienta en esta fase serán reconocidos con condiciones preferenciales cuando se active el plan de pago.</div>
+  </div>
+
+  <!-- ESTADÍSTICAS GLOBALES DE VALORACIÓN -->
+  <div class="priv-block" style="margin-bottom:1rem">
+    <div class="priv-block-head">
+      <div class="priv-block-icon pi-gold">📊</div>
+      <div>
+        <div class="priv-block-title">Valoraciones recibidas en esta sesión</div>
+        <div class="priv-block-sub">Solo se acumulan mientras el navegador está abierto</div>
+      </div>
+    </div>
+    <div id="fbStatsPanel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.75rem;margin-top:.75rem">
+      <div class="ss-item"><div class="ss-val" id="fbStatCount" style="color:var(--gold)">0</div><div class="ss-lbl">Valoraciones</div></div>
+      <div class="ss-item"><div class="ss-val" id="fbStatCalif" style="color:var(--blue)">—</div><div class="ss-lbl">Calif. promedio</div></div>
+      <div class="ss-item"><div class="ss-val" id="fbStatDetect" style="color:var(--green)">—</div><div class="ss-lbl">Detección errores</div></div>
+      <div class="ss-item"><div class="ss-val" id="fbStatClaridad" style="color:var(--purple)">—</div><div class="ss-lbl">Claridad informe</div></div>
+    </div>
+    <div style="margin-top:1rem;text-align:center">
+      <button class="btn btn-grad" onclick="openFeedback(null)">⭐ Agregar valoración ahora</button>
+    </div>
+  </div>
+
+  <!-- LISTA DE VALORACIONES RECIBIDAS -->
+  <div id="fbListWrap">
+    <div class="rec-section-title" style="margin-bottom:.75rem">📝 Valoraciones de esta sesión</div>
+    <div id="fbList">
+      <div style="text-align:center;padding:2.5rem 1rem;color:var(--muted)">
+        <div style="font-size:2rem;margin-bottom:.5rem">💬</div>
+        <p style="font-size:.88rem">Aún no hay valoraciones en esta sesión.<br>Corrija exámenes y luego valore el resultado.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEMORIA DE CRITERIOS -->
+  <div style="margin-top:2.5rem">
+    <div class="rec-section-title">🧠 Memoria de criterios del profesor <span class="crit-badge"><span id="critCount">0</span> activos</span></div>
+    <p class="crit-intro">
+      El sistema <strong>no aprende solo</strong>: un modelo de lenguaje no se reentrena con el uso, y nada de lo que
+      ocurre en una sesión se traslada a la siguiente por sí mismo. Lo que sí puede hacerse es fijar aquí tus criterios
+      de corrección. Cada criterio que escribas se antepone a las instrucciones del corrector en <em>todas</em> las
+      correcciones posteriores, con prioridad sobre su criterio por defecto. Es adaptación por instrucción, no
+      entrenamiento — y por eso es inmediata, revisable y reversible.
+    </p>
+    <p class="crit-intro" style="margin-top:.5rem">
+      Los criterios se guardan únicamente en este navegador y nunca deben contener nombres ni datos de estudiantes.
+      Expórtalos si cambias de equipo.
+    </p>
+    <div class="crit-form">
+      <textarea id="critInput" rows="3" placeholder="Ejemplo: «Un error de signo aislado en un desarrollo por lo demás correcto se penaliza como leve, nunca con cero.» · «En 3.º de primaria no exijo simplificación de fracciones.» · «Si el planteamiento es correcto pero falla la multiplicación, concede el 70% del ejercicio.»"></textarea>
+      <div class="crit-actions">
+        <button class="btn btn-grad btn-sm" onclick="addCriterio()">＋ Añadir criterio</button>
+        <button class="btn btn-outline btn-sm" onclick="exportCriterios()">⬇ Exportar</button>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0">⬆ Importar
+          <input type="file" accept="application/json" onchange="importCriterios(this)" style="display:none">
+        </label>
+      </div>
+    </div>
+    <div id="critList"></div>
+  </div>
+
+  <!-- HOJA DE RUTA DE MEJORAS -->
+  <div style="margin-top:2.5rem">
+    <div class="rec-section-title">🗺️ Próximas mejoras planificadas</div>
+    <div style="display:flex;flex-direction:column;gap:.65rem;margin-top:.25rem">
+      <div class="chk-item"><div class="chk-icon">📱</div><div class="chk-body"><strong>Versión optimizada para móvil</strong><span>Permitir fotografiar y subir exámenes directamente desde el celular con la cámara integrada, sin necesidad de computador.</span></div></div>
+      <div class="chk-item"><div class="chk-icon">📈</div><div class="chk-body"><strong>Seguimiento individual del estudiante</strong><span>Historial de desempeño por estudiante a lo largo del semestre para visualizar la evolución de su aprendizaje matemático.</span></div></div>
+      <div class="chk-item"><div class="chk-icon">🏫</div><div class="chk-body"><strong>Modo institucional</strong><span>Acceso para coordinadores académicos con informes grupales por grado, comparativos entre grupos y alertas tempranas de bajo rendimiento.</span></div></div>
+      <div class="chk-item"><div class="chk-icon">💳</div><div class="chk-body"><strong>Plan de pago accesible</strong><span>Suscripción mensual a precio justo para Latinoamérica, con plan gratuito limitado permanente para profesores con pocos grupos.</span></div></div>
+    </div>
+  </div>
+
+</div>
+</div><!-- /page valoracion -->
+
+
+<!-- ═══ FEEDBACK MODAL ═══ -->
+<div class="fb-overlay" id="fbOverlay" onclick="closeFeedback(event)">
+  <div class="fb-modal" onclick="event.stopPropagation()">
+
+    <!-- FORM STATE -->
+    <div id="fbForm">
+      <div class="fb-header">
+        <div class="fb-beta-tag">🧪 Beta</div>
+        <h3>¿Qué tal fue la corrección?</h3>
+        <p>Su valoración llega directamente al equipo de desarrollo y mejora la precisión del asistente.</p>
+      </div>
+      <div class="fb-body">
+
+        <!-- 3 dimensiones con estrellas -->
+        <div class="fb-dims">
+          <div class="fb-dim">
+            <div class="fb-dim-label">Precisión de la calificación
+              <span>¿La nota asignada refleja el desempeño real?</span>
+            </div>
+            <div class="star-row" id="stars-calif">
+              <button class="star-btn" onclick="setStar('calif',1)">⭐</button>
+              <button class="star-btn" onclick="setStar('calif',2)">⭐</button>
+              <button class="star-btn" onclick="setStar('calif',3)">⭐</button>
+              <button class="star-btn" onclick="setStar('calif',4)">⭐</button>
+              <button class="star-btn" onclick="setStar('calif',5)">⭐</button>
+            </div>
+          </div>
+          <div class="fb-dim">
+            <div class="fb-dim-label">Detección de errores
+              <span>¿Identificó correctamente los errores del estudiante?</span>
+            </div>
+            <div class="star-row" id="stars-detect">
+              <button class="star-btn" onclick="setStar('detect',1)">⭐</button>
+              <button class="star-btn" onclick="setStar('detect',2)">⭐</button>
+              <button class="star-btn" onclick="setStar('detect',3)">⭐</button>
+              <button class="star-btn" onclick="setStar('detect',4)">⭐</button>
+              <button class="star-btn" onclick="setStar('detect',5)">⭐</button>
+            </div>
+          </div>
+          <div class="fb-dim">
+            <div class="fb-dim-label">Claridad del informe
+              <span>¿El lenguaje y la retroalimentación son útiles?</span>
+            </div>
+            <div class="star-row" id="stars-claridad">
+              <button class="star-btn" onclick="setStar('claridad',1)">⭐</button>
+              <button class="star-btn" onclick="setStar('claridad',2)">⭐</button>
+              <button class="star-btn" onclick="setStar('claridad',3)">⭐</button>
+              <button class="star-btn" onclick="setStar('claridad',4)">⭐</button>
+              <button class="star-btn" onclick="setStar('claridad',5)">⭐</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Etiquetas de error (solo si alguna estrella < 4) -->
+        <div id="fbTagsSection" style="display:none">
+          <div class="fb-tags-label">¿Qué falló? (puede seleccionar varias)</div>
+          <div class="fb-tags">
+            <span class="fb-tag" onclick="toggleTag(this,'numero_mal_leido')">🔢 Leyó mal un número</span>
+            <span class="fb-tag" onclick="toggleTag(this,'ejercicio_ignorado')">👻 Ignoró un ejercicio</span>
+            <span class="fb-tag" onclick="toggleTag(this,'nota_incorrecta')">📊 Nota no corresponde</span>
+            <span class="fb-tag" onclick="toggleTag(this,'error_no_detectado')">❌ Error no detectado</span>
+            <span class="fb-tag" onclick="toggleTag(this,'correcto_marcado_error')">✅ Marcó error donde no hay</span>
+            <span class="fb-tag" onclick="toggleTag(this,'lenguaje_confuso')">📝 Lenguaje confuso</span>
+            <span class="fb-tag" onclick="toggleTag(this,'imagen_borrosa')">📷 La imagen estaba borrosa</span>
+            <span class="fb-tag" onclick="toggleTag(this,'otro')">💬 Otro</span>
+          </div>
+        </div>
+
+        <!-- Observación libre -->
+        <div class="fb-tags-label" style="margin-bottom:.45rem">Observación (opcional)</div>
+        <textarea class="fb-textarea" id="fbComment" maxlength="280"
+          placeholder="Describa qué mejoraría, qué estuvo bien, o cualquier observación pedagógica..."
+          oninput="document.getElementById('fbCharCount').textContent=this.value.length+'/280'"></textarea>
+        <div class="fb-char" id="fbCharCount">0/280</div>
+
+        <div class="fb-footer">
+          <button class="btn btn-outline btn-sm" onclick="closeFeedback()">Cancelar</button>
+          <button class="btn btn-grad" onclick="submitFeedback()">Enviar valoración →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- THANK YOU STATE -->
+    <div id="fbThankYou" style="display:none">
+      <div class="fb-thankyou">
+        <div class="fb-ty-icon">🙏</div>
+        <div class="fb-ty-title">¡Gracias por su valoración!</div>
+        <div class="fb-ty-sub">Su opinión llega directamente al equipo. Cada comentario se revisa para mejorar la precisión del asistente en exámenes reales de aula.</div>
+        <button class="btn btn-grad" style="margin-top:1.5rem" onclick="closeFeedback()">Continuar →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══ MAIN ANALYSIS MODAL ═══ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <h3 id="modalTitle">Análisis del examen</h3>
+      <div class="modal-nav-bar">
+        <button onclick="modalNav(-1)">← Ant.</button>
+        <span id="modalPos">1 / 1</span>
+        <button onclick="modalNav(1)">Sig. →</button>
+        <button class="btn-x" onclick="closeModal()">×</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-img"><img id="modalImg" src="" alt="Examen"></div>
+      <div class="modal-panel" id="modalPanel"><p style="color:var(--muted)">Cargando...</p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+//  ⚙️ CONFIGURA TU URL DE PROXY AQUÍ
+// ══════════════════════════════════════
+const PROXY_URL = "https://corrector-proxy.alconde23.workers.dev/";
+// ══════════════════════════════════════
+
+// ─── GRADING SYSTEM ─────────────────
+const GRADING = {
+  CO:{name:'Colombia',levels:[{id:'primaria',label:'Primaria (1°–5°)'},{id:'secundaria',label:'Secundaria (6°–9°)'},{id:'media',label:'Media (10°–11°)'},{id:'universitario',label:'Universitario / Técnico'}],scales:{primaria:{min:0,max:10,pass:6,step:.1,label:'0.0 – 10.0',passLabel:'≥ 6.0',dec:1},secundaria:{min:0,max:10,pass:6,step:.1,label:'0.0 – 10.0',passLabel:'≥ 6.0',dec:1},media:{min:0,max:10,pass:6,step:.1,label:'0.0 – 10.0',passLabel:'≥ 6.0',dec:1},universitario:{min:0,max:5,pass:3,step:.1,label:'0.0 – 5.0',passLabel:'≥ 3.0',dec:1}}},
+  AR:{name:'Argentina',levels:[{id:'primaria',label:'Educación Primaria'},{id:'secundaria',label:'Educación Secundaria'},{id:'superior',label:'Educación Superior'}],scales:{primaria:{min:1,max:10,pass:6,step:1,label:'1 – 10',passLabel:'≥ 6',dec:0},secundaria:{min:1,max:10,pass:6,step:1,label:'1 – 10',passLabel:'≥ 6',dec:0},superior:{min:0,max:10,pass:4,step:.5,label:'0 – 10',passLabel:'≥ 4',dec:1}}},
+  PE:{name:'Perú',levels:[{id:'primaria',label:'Educación Primaria'},{id:'secundaria',label:'Educación Secundaria'},{id:'universitario',label:'Educación Superior'}],scales:{primaria:{min:0,max:20,pass:11,step:1,label:'0 – 20',passLabel:'≥ 11',dec:0},secundaria:{min:0,max:20,pass:11,step:1,label:'0 – 20',passLabel:'≥ 11',dec:0},universitario:{min:0,max:20,pass:11,step:.5,label:'0 – 20',passLabel:'≥ 11',dec:1}}},
+  CL:{name:'Chile',levels:[{id:'basica',label:'Educación Básica (1°–8°)'},{id:'media',label:'Enseñanza Media'},{id:'universitario',label:'Educación Superior'}],scales:{basica:{min:1,max:7,pass:4,step:.1,label:'1.0 – 7.0',passLabel:'≥ 4.0',dec:1},media:{min:1,max:7,pass:4,step:.1,label:'1.0 – 7.0',passLabel:'≥ 4.0',dec:1},universitario:{min:1,max:7,pass:4,step:.1,label:'1.0 – 7.0',passLabel:'≥ 4.0',dec:1}}},
+  MX:{name:'México',levels:[{id:'primaria',label:'Primaria (1°–6°)'},{id:'secundaria',label:'Secundaria (1°–3°)'},{id:'preparatoria',label:'Preparatoria / Bachillerato'},{id:'universitario',label:'Licenciatura / Universidad'}],scales:{primaria:{min:0,max:10,pass:6,step:.1,label:'0 – 10',passLabel:'≥ 6',dec:1},secundaria:{min:0,max:10,pass:6,step:.1,label:'0 – 10',passLabel:'≥ 6',dec:1},preparatoria:{min:0,max:10,pass:6,step:.1,label:'0 – 10',passLabel:'≥ 6',dec:1},universitario:{min:0,max:10,pass:6,step:.1,label:'0 – 10',passLabel:'≥ 6',dec:1}}},
+  VE:{name:'Venezuela',levels:[{id:'primaria',label:'Educación Primaria'},{id:'secundaria',label:'Educación Secundaria'},{id:'superior',label:'Educación Superior'}],scales:{primaria:{min:0,max:20,pass:10,step:1,label:'0 – 20',passLabel:'≥ 10',dec:0},secundaria:{min:0,max:20,pass:10,step:1,label:'0 – 20',passLabel:'≥ 10',dec:0},superior:{min:0,max:20,pass:10,step:.5,label:'0 – 20',passLabel:'≥ 10',dec:1}}},
+  EC:{name:'Ecuador',levels:[{id:'basica',label:'Educación General Básica'},{id:'bachillerato',label:'Bachillerato'},{id:'universitario',label:'Educación Superior'}],scales:{basica:{min:0,max:10,pass:7,step:.1,label:'0 – 10',passLabel:'≥ 7',dec:1},bachillerato:{min:0,max:10,pass:7,step:.1,label:'0 – 10',passLabel:'≥ 7',dec:1},universitario:{min:0,max:10,pass:6,step:.1,label:'0 – 10',passLabel:'≥ 6',dec:1}}},
+  BO:{name:'Bolivia',levels:[{id:'primaria',label:'Educación Primaria'},{id:'secundaria',label:'Educación Secundaria'},{id:'superior',label:'Educación Superior'}],scales:{primaria:{min:0,max:100,pass:51,step:1,label:'0 – 100',passLabel:'≥ 51',dec:0},secundaria:{min:0,max:100,pass:51,step:1,label:'0 – 100',passLabel:'≥ 51',dec:0},superior:{min:0,max:100,pass:51,step:1,label:'0 – 100',passLabel:'≥ 51',dec:0}}},
+  PY:{name:'Paraguay',levels:[{id:'escolar',label:'Educación Escolar Básica'},{id:'media',label:'Educación Media'},{id:'superior',label:'Educación Superior'}],scales:{escolar:{min:1,max:5,pass:3,step:.5,label:'1 – 5',passLabel:'≥ 3',dec:1},media:{min:1,max:5,pass:3,step:.5,label:'1 – 5',passLabel:'≥ 3',dec:1},superior:{min:1,max:5,pass:3,step:.5,label:'1 – 5',passLabel:'≥ 3',dec:1}}},
+  UY:{name:'Uruguay',levels:[{id:'primaria',label:'Educación Primaria'},{id:'secundaria',label:'Educación Secundaria'},{id:'superior',label:'Educación Terciaria'}],scales:{primaria:{min:1,max:12,pass:6,step:1,label:'1 – 12',passLabel:'≥ 6',dec:0},secundaria:{min:1,max:12,pass:6,step:1,label:'1 – 12',passLabel:'≥ 6',dec:0},superior:{min:1,max:12,pass:6,step:1,label:'1 – 12',passLabel:'≥ 6',dec:0}}},
+  CU:{name:'Cuba',levels:[{id:'primaria',label:'Educación Primaria'},{id:'secundaria',label:'Secundaria Básica'},{id:'superior',label:'Preuniversitario / Superior'}],scales:{primaria:{min:0,max:100,pass:60,step:1,label:'0 – 100',passLabel:'≥ 60',dec:0},secundaria:{min:0,max:100,pass:60,step:1,label:'0 – 100',passLabel:'≥ 60',dec:0},superior:{min:0,max:100,pass:60,step:1,label:'0 – 100',passLabel:'≥ 60',dec:0}}},
+  GT:{name:'Guatemala',levels:[{id:'primaria',label:'Educación Primaria'},{id:'basicos',label:'Educación Básica'},{id:'diversificado',label:'Diversificado / Bachillerato'},{id:'superior',label:'Educación Superior'}],scales:{primaria:{min:0,max:100,pass:60,step:1,label:'0 – 100',passLabel:'≥ 60',dec:0},basicos:{min:0,max:100,pass:60,step:1,label:'0 – 100',passLabel:'≥ 60',dec:0},diversificado:{min:0,max:100,pass:60,step:1,label:'0 – 100',passLabel:'≥ 60',dec:0},superior:{min:0,max:100,pass:61,step:1,label:'0 – 100',passLabel:'≥ 61',dec:0}}},
+  CR:{name:'Costa Rica',levels:[{id:'primaria',label:'Educación Primaria'},{id:'secundaria',label:'Educación Secundaria'},{id:'superior',label:'Educación Superior'}],scales:{primaria:{min:0,max:100,pass:65,step:1,label:'0 – 100',passLabel:'≥ 65',dec:0},secundaria:{min:0,max:100,pass:65,step:1,label:'0 – 100',passLabel:'≥ 65',dec:0},superior:{min:0,max:100,pass:70,step:1,label:'0 – 100',passLabel:'≥ 70',dec:0}}},
+  PA:{name:'Panamá',levels:[{id:'primaria',label:'Educación Primaria'},{id:'premedia',label:'Pre-Media'},{id:'media',label:'Media / Bachillerato'},{id:'superior',label:'Educación Superior'}],scales:{primaria:{min:0,max:100,pass:71,step:1,label:'0 – 100',passLabel:'≥ 71',dec:0},premedia:{min:0,max:100,pass:71,step:1,label:'0 – 100',passLabel:'≥ 71',dec:0},media:{min:0,max:100,pass:71,step:1,label:'0 – 100',passLabel:'≥ 71',dec:0},superior:{min:0,max:100,pass:71,step:1,label:'0 – 100',passLabel:'≥ 71',dec:0}}},
+  DO:{name:'Rep. Dominicana',levels:[{id:'primaria',label:'Nivel Primario'},{id:'secundaria',label:'Nivel Secundario'},{id:'superior',label:'Educación Superior'}],scales:{primaria:{min:0,max:100,pass:60,step:1,label:'0 – 100',passLabel:'≥ 60',dec:0},secundaria:{min:0,max:100,pass:60,step:1,label:'0 – 100',passLabel:'≥ 60',dec:0},superior:{min:0,max:100,pass:60,step:1,label:'0 – 100',passLabel:'≥ 60',dec:0}}},
+  ES:{name:'España',levels:[{id:'primaria',label:'Educación Primaria'},{id:'eso',label:'E.S.O. (12–16 años)'},{id:'bachillerato',label:'Bachillerato'},{id:'universidad',label:'Universidad'}],scales:{primaria:{min:0,max:10,pass:5,step:.1,label:'0 – 10',passLabel:'≥ 5',dec:1},eso:{min:0,max:10,pass:5,step:.1,label:'0 – 10',passLabel:'≥ 5',dec:1},bachillerato:{min:0,max:10,pass:5,step:.1,label:'0 – 10',passLabel:'≥ 5',dec:1},universidad:{min:0,max:10,pass:5,step:.1,label:'0 – 10',passLabel:'≥ 5',dec:1}}},
+  PT:{name:'Portugal',levels:[{id:'basico',label:'Ensino Básico (1°–9°)'},{id:'secundario',label:'Ensino Secundário'},{id:'superior',label:'Ensino Superior'}],scales:{basico:{min:0,max:20,pass:10,step:1,label:'0 – 20',passLabel:'≥ 10',dec:0},secundario:{min:0,max:20,pass:10,step:1,label:'0 – 20',passLabel:'≥ 10',dec:0},superior:{min:0,max:20,pass:10,step:.5,label:'0 – 20',passLabel:'≥ 10',dec:1}}},
+  US:{name:'United States',levels:[{id:'elementary',label:'Elementary School (K–5)'},{id:'middle',label:'Middle School (6–8)'},{id:'high',label:'High School (9–12)'},{id:'college',label:'College / University'}],scales:{elementary:{min:0,max:100,pass:60,step:1,label:'0–100 / A–F',passLabel:'≥ 60% (D)',dec:0},middle:{min:0,max:100,pass:60,step:1,label:'0–100 / A–F',passLabel:'≥ 60% (D)',dec:0},high:{min:0,max:100,pass:60,step:1,label:'0–100 / A–F',passLabel:'≥ 60% (D)',dec:0},college:{min:0,max:100,pass:60,step:1,label:'0–100 / A–F / GPA',passLabel:'≥ 60% (D)',dec:0}}},
+  BR:{name:'Brasil',levels:[{id:'fundamental',label:'Ensino Fundamental (1°–9°)'},{id:'medio',label:'Ensino Médio'},{id:'superior',label:'Ensino Superior'}],scales:{fundamental:{min:0,max:10,pass:5,step:.1,label:'0.0 – 10.0',passLabel:'≥ 5.0',dec:1},medio:{min:0,max:10,pass:5,step:.1,label:'0.0 – 10.0',passLabel:'≥ 5.0',dec:1},superior:{min:0,max:10,pass:5,step:.1,label:'0.0 – 10.0',passLabel:'≥ 5.0',dec:1}}},
+};
+
+// ─── STATE ───────────────────────────
+let exams = [], idSeq = 0, modalIdx = -1;
+
+// ─── INIT ────────────────────────────
+(function(){
+  const ok = PROXY_URL !== "PEGA_AQUI_TU_URL_DEL_WORKER" && PROXY_URL.startsWith('http');
+  const ch = document.getElementById('proxyChip');
+  if(ok){ ch.textContent='✓ Listo'; ch.className='chip ok'; }
+  onCountryChange();
+  syncRubric();
+  renderCriterios();
+})();
+
+// ─── TABS ────────────────────────────
+function switchTab(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='valoracion'){renderFbList();updateFbStats();renderCriterios();}
+}
+
+// ─── CONFIG AVANZADA ─────────────────
+function toggleAdv(){
+  const b=document.querySelector('.cfg-adv-toggle'),p=document.getElementById('cfgAdv');
+  b.classList.toggle('open');p.classList.toggle('open');
+}
+function syncRubric(){
+  const p=+document.getElementById('rbPlan').value||0,
+        q=+document.getElementById('rbProc').value||0,
+        r=+document.getElementById('rbRes').value||0,s=p+q+r;
+  const el=document.getElementById('rbSum');
+  el.textContent='= '+s+'%';
+  el.classList.toggle('bad',s!==100);
+}
+function getRubric(){
+  let p=+document.getElementById('rbPlan').value||0,
+      q=+document.getElementById('rbProc').value||0,
+      r=+document.getElementById('rbRes').value||0;
+  if(p+q+r!==100){p=30;q=50;r=20;}
+  return {plan:p,proc:q,res:r};
+}
+
+// ─── MEMORIA DE CRITERIOS DEL PROFESOR ───
+// No es entrenamiento del modelo: son reglas de corrección que se
+// anteponen al prompt en cada llamada. Se guardan solo en este navegador
+// y no contienen datos de estudiantes.
+const CRIT_KEY='educorrector_criterios_v1';
+function getCriterios(){
+  try{return JSON.parse(localStorage.getItem(CRIT_KEY)||'[]');}catch{return [];}
+}
+function saveCriterios(list){
+  try{localStorage.setItem(CRIT_KEY,JSON.stringify(list));}catch(e){alert('No se pudo guardar el criterio: el navegador bloquea el almacenamiento local.');}
+  renderCriterios();
+}
+function addCriterio(){
+  const ta=document.getElementById('critInput'),t=ta.value.trim();
+  if(t.length<8){alert('Escribe el criterio con algo más de detalle.');return;}
+  const list=getCriterios();
+  list.push({texto:t,fecha:new Date().toISOString().slice(0,10)});
+  ta.value='';saveCriterios(list);
+}
+function delCriterio(i){
+  const list=getCriterios();list.splice(i,1);saveCriterios(list);
+}
+function renderCriterios(){
+  const box=document.getElementById('critList');if(!box)return;
+  const list=getCriterios();
+  document.getElementById('critCount').textContent=list.length;
+  box.innerHTML=list.length
+    ? list.map((c,i)=>`<div class="crit-item"><div class="crit-txt">${esc(c.texto)}</div>
+        <div class="crit-meta"><span>${c.fecha}</span><button onclick="delCriterio(${i})">Eliminar</button></div></div>`).join('')
+    : `<div class="crit-empty">Todavía no has añadido criterios. Cada criterio que añadas se enviará al corrector en todas las correcciones siguientes.</div>`;
+}
+function exportCriterios(){
+  const blob=new Blob([JSON.stringify(getCriterios(),null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='criterios_educorrector.json';document.body.appendChild(a);a.click();a.remove();
+}
+function importCriterios(input){
+  const f=input.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const inc=JSON.parse(rd.result);
+      if(!Array.isArray(inc))throw 0;
+      const cur=getCriterios(),seen=new Set(cur.map(c=>c.texto));
+      inc.forEach(c=>{if(c&&c.texto&&!seen.has(c.texto)){cur.push({texto:String(c.texto),fecha:c.fecha||new Date().toISOString().slice(0,10)});seen.add(c.texto);}});
+      saveCriterios(cur);
+    }catch{alert('El archivo no tiene el formato esperado.');}
+    input.value='';
+  };
+  rd.readAsText(f);
+}
+
+// ─── COUNTRY / LEVEL ─────────────────
+function onCountryChange(){
+  const c=document.getElementById('cfgCountry').value, d=GRADING[c]; if(!d)return;
+  document.getElementById('cfgLevel').innerHTML=d.levels.map(l=>`<option value="${l.id}">${l.label}</option>`).join('');
+  onLevelChange();
+}
+function onLevelChange(){
+  const c=document.getElementById('cfgCountry').value,l=document.getElementById('cfgLevel').value,d=GRADING[c];if(!d)return;
+  const sc=d.scales[l]; if(!sc)return;
+  document.getElementById('scaleName').textContent=sc.label;
+  document.getElementById('scalePass').textContent=sc.passLabel;
+}
+function getScaleInfo(){
+  const c=document.getElementById('cfgCountry').value,l=document.getElementById('cfgLevel').value,d=GRADING[c];
+  const sc=(d&&d.scales[l])||{min:0,max:10,pass:5,step:.1,label:'0–10',passLabel:'≥5',dec:1};
+  return{...sc,countryName:d?d.name:c,levelName:(d&&d.levels.find(x=>x.id===l))?.label||l};
+}
+
+// ─── DRAG & DROP ─────────────────────
+const zone=document.getElementById('uploadZone');
+zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag-over')});
+zone.addEventListener('dragleave',()=>zone.classList.remove('drag-over'));
+zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('drag-over');handleFiles(e.dataTransfer.files)});
+
+// ─── FILES ───────────────────────────
+async function handleFiles(files){
+  const rem=50-exams.length; if(rem<=0){alert('Ya tienes 50 exámenes cargados.');return;}
+  const ok=Array.from(files).filter(f=>f.type.startsWith('image/')||f.name.match(/\.(heic|heif)$/i)).slice(0,rem);
+  if(!ok.length){alert('No se encontraron imágenes válidas (JPG, PNG, HEIC).');return;}
+  for(const file of ok){
+    const dataUrl=await readFile(file);
+    const sc=getScaleInfo();
+    exams.push({id:++idSeq,file,dataUrl,status:'pending',result:null,studentName:'',scale:sc});
+    renderCard(exams[exams.length-1]);
+  }
+  updateBadge();
+  document.getElementById('emptyState').style.display='none';
+  document.getElementById('gradeBtn').disabled=false;
+}
+function readFile(f){return new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(f)})}
+function updateBadge(){
+  const n=exams.length,b=document.getElementById('fileBadge');
+  document.getElementById('fileCount').textContent=`${n} examen${n!==1?'es':''}`;
+  b.style.display=n?'inline-flex':'none';
+}
+
+// ─── RENDER CARD ─────────────────────
+function renderCard(exam){
+  const g=document.getElementById('examGrid'),d=document.createElement('div');
+  d.id=`card-${exam.id}`;d.className='exam-card';d.innerHTML=cardHTML(exam);g.appendChild(d);
+}
+function cardHTML(exam){
+  const sm={pending:{b:'tb-pending',l:'Pendiente'},grading:{b:'tb-grading',l:'Corrigiendo...'},done:{b:'tb-done',l:'Corregido ✓'},error:{b:'tb-error',l:'Error'}};
+  const s=sm[exam.status]||sm.pending, name=exam.studentName||exam.file.name.replace(/\.[^.]+$/,''), sc=exam.scale;
+  let sH='',fH='',fbH='';
+  if(exam.result){
+    const r=exam.result,g=r.letterGrade||'?';
+    sH=`<div class="score-block"><div><div class="score-num sn-${g}">${r.score}</div><div class="score-sub">${r.correct}/${r.total} ejercicios</div></div><span class="grade-pill gp-${g}">${g}</span></div>`;
+    fH=`<div class="mini-feedback">${r.summary||'—'}</div>`;
+    if(exam.feedback){
+      const stars='⭐'.repeat(Math.round((exam.feedback.calif+exam.feedback.detect+exam.feedback.claridad)/3));
+      fbH=`<div class="fb-card-strip"><span class="fb-card-stars">${stars}</span><span style="font-size:.72rem;color:var(--green)">✓ Valorado</span></div>`;
+    } else {
+      fbH=`<div class="fb-card-strip"><span style="font-size:.72rem;color:var(--muted)">¿Fue precisa la corrección?</span><button class="fb-card-btn" onclick="event.stopPropagation();openFeedback(${exam.id})">⭐ Valorar</button></div>`;
+    }
+  }
+  return`<div class="card-thumb" onclick="openModal(${exam.id})"><img src="${exam.dataUrl}" alt="${exam.file.name}"><div class="thumb-overlay">🔍 Ver análisis</div><span class="thumb-badge ${s.b}">${s.l}</span></div>
+  <div class="card-body"><div class="card-name">${name}</div><div class="card-file">${exam.file.name}</div>
+  ${sc?`<div class="card-scale-tag">📍 ${sc.countryName} · ${sc.levelName} · ${sc.label}</div>`:''}
+  ${sH}${fH}
+  <div class="card-actions"><button class="btn btn-outline btn-sm" onclick="openModal(${exam.id})">🔎 Análisis</button><button class="btn btn-outline btn-sm" onclick="event.stopPropagation();regradeOne(${exam.id})" title="Re-corregir">↺</button><button class="btn btn-outline btn-sm" onclick="event.stopPropagation();removeExam(${exam.id})" title="Eliminar">✕</button></div></div>${fbH}`;
+}
+function updateCard(exam){
+  const d=document.getElementById(`card-${exam.id}`);if(!d)return;
+  d.className=`exam-card${exam.status==='grading'?' grading':exam.status==='done'?' done':exam.status==='error'?' error':''}`;
+  d.innerHTML=cardHTML(exam);
+  if(exam.result?.studentName)exam.studentName=exam.result.studentName;
+}
+
+// ─── GRADE ALL ───────────────────────
+async function gradeAll(){
+  if(PROXY_URL==="PEGA_AQUI_TU_URL_DEL_WORKER"){alert('⚙️ El proxy no está configurado. Contacta al administrador.');return;}
+  const pending=exams.filter(e=>e.status==='pending'||e.status==='error');if(!pending.length)return;
+  document.getElementById('gradeBtn').disabled=true;
+  document.getElementById('progressWrap').classList.add('show');
+  for(let i=0;i<pending.length;i++){
+    const exam=pending[i];
+    const pct=Math.round(i/pending.length*100);
+    document.getElementById('progFill').style.width=pct+'%';
+    document.getElementById('progPct').textContent=pct+'%';
+    document.getElementById('progText').textContent=`Corrigiendo ${i+1} de ${pending.length}: ${exam.file.name}`;
+    exam.status='grading';updateCard(exam);
+    try{exam.result=await gradeExam(exam);exam.status='done';}
+    catch(e){console.error(e);exam.result={score:'—',correct:0,total:'?',letterGrade:'F',summary:`<span class="err">❌ ${e.message}</span>`,details:[],generalComments:''};exam.status='error';}
+    updateCard(exam);
+  }
+  document.getElementById('progFill').style.width='100%';
+  document.getElementById('progPct').textContent='100%';
+  document.getElementById('progText').textContent='✓ Corrección completada';
+  document.getElementById('gradeBtn').disabled=false;
+  document.getElementById('printBtn').style.display='';
+  document.getElementById('csvBtn').style.display='';
+  updateStats();
+}
+
+// ─── GRADE EXAM (API) ────────────────
+// Llamada genérica al proxy, con degradación automática si el motor
+// no admite "thinking" o temperature=0.
+async function callModel(body){
+  let attempt={...body};
+  for(let tries=0;tries<2;tries++){
+    const resp=await fetch(PROXY_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(attempt)});
+    let data=null,httpErr=null;
+    if(!resp.ok){
+      httpErr=`Error del servidor (${resp.status})`;
+      try{const e=await resp.json();
+        if(e.error?.message)httpErr=e.error.message;
+        else if(typeof e.error==='string')httpErr=e.error;
+        else if(e.error)httpErr=JSON.stringify(e.error);
+      }catch{}
+    } else {
+      data=await resp.json();
+      if(data.error)httpErr=typeof data.error==='string'?data.error:(data.error?.message||JSON.stringify(data.error));
+    }
+    if(!httpErr)return data;
+    // Degradación: si el motor rechaza thinking / temperature / max_tokens, reintenta en modo simple.
+    const low=httpErr.toLowerCase();
+    const degradable=/thinking|temperature|max_tokens|budget|not supported|unsupported|invalid.*model/.test(low);
+    if(degradable&&tries===0){
+      attempt={model:attempt.model,max_tokens:Math.min(attempt.max_tokens||8000,8000),temperature:0,system:attempt.system,messages:attempt.messages};
+      continue;
+    }
+    throw new Error(httpErr);
+  }
+}
+
+function parseJSONBlock(raw){
+  const clean=raw.replace(/```json|```/g,'').trim();
+  const a=clean.indexOf('{'),b=clean.lastIndexOf('}');
+  if(a===-1||b===-1)throw new Error('El motor no devolvió un informe legible. Reintenta la corrección.');
+  return JSON.parse(clean.slice(a,b+1));
+}
+
+function textOf(data){return (data.content||[]).filter(b=>b.type!=='thinking').map(b=>b.text||'').join('');}
+
+// ── PROMPT DE CORRECCIÓN RIGUROSA ──
+function buildSystemPrompt(sc,opts){
+  const {subject,lang,fbStyle,anon,rubric,nEx}=opts;
+  const tono={
+    detallada:'Tono profesional y técnico. No suavices los errores.',
+    resumida:'Mantén el mismo nivel de detalle técnico en "errores", pero abrevia los comentarios pedagógicos.',
+    motivacional:'En "comentario_global" usa tono constructivo y motivador. El análisis técnico de los errores NO se suaviza ni se omite.'
+  }[fbStyle]||'';
+
+  const criterios=getCriterios();
+  const bloqueCriterios=criterios.length?`
+
+CRITERIOS DEL PROFESOR (tienen prioridad sobre tu criterio por defecto):
+${criterios.map((c,i)=>`${i+1}. ${c.texto}`).join('\n')}`:'';
+
+  return `Eres un profesor de ${subject} con veinte años de experiencia corrigiendo exámenes escritos a mano de nivel "${sc.levelName}" en el sistema educativo de ${sc.countryName}. Corriges con rigor pericial: cada afirmación que haces sobre el trabajo del estudiante debe poder demostrarse señalando un renglón concreto de la hoja.
+
+ESCALA OFICIAL: ${sc.min} a ${sc.max} · Aprobatorio: ${sc.pass} (${sc.passLabel}) · Decimales: ${sc.dec===0?'ninguno':sc.dec}
+IDIOMA DEL INFORME: ${lang}
+${nEx?`EJERCICIOS ESPERADOS: ${nEx}. Si ves un número distinto, informa del que realmente ves.`:''}
+
+PRIVACIDAD: ${anon
+  ?'MODO ANÓNIMO ACTIVO. Aunque el nombre del estudiante sea visible, NO lo transcribas ni lo devuelvas en ningún campo. Devuelve siempre "No identificado" en "studentName".'
+  :'Puedes transcribir el nombre del estudiante únicamente en el campo "studentName". No lo repitas en ningún otro campo del informe.'}
+
+═══ PROTOCOLO DE CORRECCIÓN (obligatorio, en este orden) ═══
+
+FASE 1 — INVENTARIO. Recorre la hoja y enumera los ejercicios que realmente aparecen. No inventes ejercicios ausentes ni fusiones dos en uno.
+
+FASE 2 — TRANSCRIPCIÓN LITERAL. Para cada ejercicio transcribe, renglón por renglón, exactamente lo que escribió el estudiante, respetando sus signos, sus paréntesis y sus errores. No corrijas al transcribir. Lo que no puedas leer con seguridad, escríbelo como [ilegible]. Nunca completes con lo que "debería" poner.
+
+FASE 3 — RESOLUCIÓN INDEPENDIENTE. Resuelve tú el ejercicio desde el enunciado, paso a paso, SIN mirar el resultado del estudiante. Verifica tu propia aritmética antes de continuar: si multiplicas, comprueba el producto; si operas fracciones, comprueba el mcm; si aplicas jerarquía de operaciones, nómbrala.
+
+FASE 4 — CONFRONTACIÓN RENGLÓN A RENGLÓN. Compara tu desarrollo con el del estudiante y localiza el PRIMER renglón en el que se separan. Ese es el error primario. Los renglones posteriores que sean coherentes con ese error son arrastre, no errores nuevos: márcalos como tales y no los penalices dos veces.
+
+FASE 5 — PUNTUACIÓN. Reparte los puntos con la rúbrica indicada abajo y justifica cada asignación.
+
+═══ REGLAS DE ESPECIFICIDAD (innegociables) ═══
+
+1. CADA error debe llevar: (a) la cita literal del renglón del estudiante donde ocurre, (b) qué hizo, con los números concretos, (c) por qué es incorrecto, (d) qué debía escribir exactamente en ese renglón.
+2. PROHIBIDO usar formulaciones genéricas como "errores de procedimiento", "problemas con los signos", "no domina las fracciones", "errores conceptuales" SIN el renglón y los números que lo demuestran. Un informe que diga "confundió el orden de operaciones" sin citar la operación concreta es un informe rechazado.
+   • MAL: "Errores en el manejo de signos negativos."
+   • BIEN: "En el renglón «-3 - (-5) = -8» restó en lugar de sumar: menos por menos da más, luego -3 + 5 = 2. Debió escribir «-3 - (-5) = -3 + 5 = 2»."
+3. Antes de declarar erróneo un cálculo, VERIFÍCALO. Si al recalcular el resultado del estudiante resulta correcto, es acierto, no error. Es peor acusar de un error inexistente que pasar uno por alto.
+4. Si un ejercicio está en blanco, dilo ("no_resuelto"); no lo describas como incorrecto.
+5. Si la imagen no permite leer un ejercicio, dilo abiertamente en "errores" con tipo "ilegible" y NO lo califiques con 0 sin advertirlo en "comentario_global".
+6. Reconoce explícitamente lo que el estudiante hizo bien, aunque el resultado final sea incorrecto (por ejemplo, un planteamiento correcto con un fallo aritmético posterior).
+7. ${tono}
+
+═══ RÚBRICA DE CRÉDITO PARCIAL ═══
+Planteamiento correcto: ${rubric.plan}% · Procedimiento correcto: ${rubric.proc}% · Resultado final correcto: ${rubric.res}% de los puntos del ejercicio.
+Salvo que el examen indique un valor por ejercicio, reparte ${sc.max} puntos por igual entre los ejercicios encontrados.
+Un fallo aritmético aislado en un procedimiento por lo demás correcto NO puede puntuarse como cero.${bloqueCriterios}
+
+═══ FORMATO DE SALIDA ═══
+Responde ÚNICAMENTE con un objeto JSON válido, sin texto antes ni después, sin bloques de código. Usa notación matemática en texto plano (^ para potencias, / para fracciones, sqrt() para raíces).
+
+{
+ "studentName": "nombre visible o No identificado",
+ "legibilidad": {"nivel":"alta|media|baja","notas":"qué dificultó la lectura, si algo lo hizo"},
+ "ejercicios": [
+   {
+    "n": 1,
+    "enunciado": "transcripción del enunciado tal como aparece en la hoja",
+    "transcripcion_alumno": ["renglón 1 tal como lo escribió", "renglón 2", "..."],
+    "respuesta_alumno": "resultado final que dio el estudiante, o 'en blanco'",
+    "solucion_correcta": {"pasos": ["paso 1 con su justificación", "paso 2", "..."], "resultado": "resultado correcto"},
+    "veredicto": "correcto|parcial|incorrecto|no_resuelto",
+    "errores": [
+      {"renglon":"cita literal del renglón del estudiante",
+       "tipo":"cálculo|signo|jerarquía de operaciones|fracciones|álgebra|concepto|procedimiento|notación|gráfica|unidades|redondeo|transcripción|ilegible",
+       "que_hizo":"descripción con los números concretos",
+       "por_que_esta_mal":"la regla matemática que se incumple",
+       "correccion":"lo que debía escribir exactamente en ese renglón",
+       "gravedad":"leve|moderado|grave",
+       "arrastre": false}
+    ],
+    "aciertos": ["lo que sí hizo correctamente, con su renglón"],
+    "puntos_max": 2.5,
+    "puntos_obtenidos": 1.0,
+    "justificacion_puntaje": "por qué esos puntos según la rúbrica"
+   }
+ ],
+ "score": "calificación final en la escala ${sc.min}–${sc.max} con ${sc.dec} decimales",
+ "letterGrade": "A|B|C|D|F",
+ "correct": 0,
+ "total": 0,
+ "summary": "dos o tres frases con el hallazgo principal, citando al menos un error concreto",
+ "diagnostico": {
+   "patrones_recurrentes": ["errores que se repiten en más de un ejercicio, con los ejercicios donde aparecen"],
+   "prerrequisitos_a_reforzar": ["contenido previo concreto que hay que retomar"],
+   "siguiente_paso": "la intervención más rentable para este estudiante"
+ },
+ "generalComments": "retroalimentación dirigida al estudiante, concreta y accionable"
+}`;
+}
+
+async function gradeExam(exam){
+  const sc=exam.scale||getScaleInfo();
+  const opts={
+    subject:document.getElementById('cfgSubject').value||'Matemáticas',
+    lang:document.getElementById('cfgLang').value,
+    fbStyle:document.getElementById('cfgFeedback').value,
+    anon:document.getElementById('cfgAnon').checked,
+    rubric:getRubric(),
+    nEx:parseInt(document.getElementById('cfgNumEx').value)||0
+  };
+  const model=document.getElementById('cfgModel').value;
+  const rigor=document.getElementById('cfgRigor').value;
+  const system=buildSystemPrompt(sc,opts);
+  const base64=exam.dataUrl.split(',')[1],mime=exam.dataUrl.split(';')[0].split(':')[1];
+  const img={type:"image",source:{type:"base64",media_type:mime,data:base64}};
+
+  const content=[img];
+
+  // ── Pasada 1 (opcional): transcripción literal antes de corregir ──
+  if(rigor==='doble'){
+    const tBody={model,max_tokens:4000,temperature:0,
+      system:`Eres un transcriptor paleográfico de exámenes manuscritos de ${opts.subject}. NO corriges, NO evalúas, NO opinas. Transcribes.
+
+Devuelve, en texto plano, para cada ejercicio visible:
+EJERCICIO n
+ENUNCIADO: <texto del enunciado tal como aparece>
+DESARROLLO:
+  <renglón 1 exactamente como está escrito, con sus errores>
+  <renglón 2>
+  ...
+RESPUESTA FINAL: <lo que el estudiante marcó como resultado, o "en blanco">
+
+Usa notación en texto plano (^, /, sqrt()). Lo que no puedas leer con certeza: [ilegible]. No completes, no corrijas, no interpretes. Si un ejercicio está vacío, escribe DESARROLLO: en blanco.`,
+      messages:[{role:"user",content:[img,{type:"text",text:"Transcribe esta hoja de examen."}]}]};
+    try{
+      const tData=await callModel(tBody);
+      const trans=textOf(tData).trim();
+      if(trans)content.push({type:"text",text:`TRANSCRIPCIÓN PREVIA (realizada por un lector independiente; verifícala contra la imagen y corrígela si discrepa):\n\n${trans}`});
+      exam.transcripcion=trans;
+    }catch(e){console.warn('Transcripción previa falló, se continúa en una sola pasada:',e.message);}
+  }
+
+  content.push({type:"text",text:`Corrige este examen de ${opts.subject} siguiendo el protocolo de cinco fases. Escala ${sc.min}–${sc.max}, aprobatorio ${sc.pass}. Recuerda: cada error debe citar el renglón concreto.`});
+
+  const body={model,max_tokens:16000,system,messages:[{role:"user",content}]};
+  if(rigor==='alto'||rigor==='doble'){body.thinking={type:"enabled",budget_tokens:6000};}
+  else{body.temperature=0;}
+
+  const data=await callModel(body);
+  const result=parseJSONBlock(textOf(data));
+  normalizeResult(result,sc);
+  exam.studentName=opts.anon?'No identificado':(result.studentName||exam.file.name.replace(/\.[^.]+$/,''));
+  return result;
+}
+
+// Recalcula totales en local: no delegamos la aritmética de la nota al modelo.
+function normalizeResult(r,sc){
+  const ej=Array.isArray(r.ejercicios)?r.ejercicios:[];
+  r.ejercicios=ej;
+  if(ej.length){
+    const max=ej.reduce((a,e)=>a+(parseFloat(e.puntos_max)||0),0);
+    const obt=ej.reduce((a,e)=>a+(parseFloat(e.puntos_obtenidos)||0),0);
+    if(max>0){
+      const escalado=sc.min+(obt/max)*(sc.max-sc.min);
+      r.scoreCalc=escalado.toFixed(sc.dec??1);
+      r.puntosObt=obt;r.puntosMax=max;
+      // Si el modelo se desvía más de medio punto de la suma de la rúbrica, manda la rúbrica.
+      const declarado=parseFloat(r.score);
+      if(isNaN(declarado)||Math.abs(declarado-escalado)>0.5){r.scoreAjustado=true;r.scoreDeclarado=r.score;r.score=r.scoreCalc;}
+    }
+    r.correct=ej.filter(e=>e.veredicto==='correcto').length;
+    r.total=ej.length;
+  }
+  if(!r.letterGrade){
+    const p=(parseFloat(r.score)-sc.min)/((sc.max-sc.min)||1);
+    r.letterGrade=p>=.9?'A':p>=.8?'B':p>=.7?'C':p>=.6?'D':'F';
+  }
+  // Compatibilidad con la vista antigua
+  if(!r.details)r.details=ej.map(e=>({exercise:`Ejercicio ${e.n}`,points:`${e.puntos_obtenidos}/${e.puntos_max}`,status:e.veredicto==='correcto'?'correct':e.veredicto==='parcial'?'partial':'incorrect',finding:(e.errores||[]).map(x=>x.que_hizo).join(' ')||'Sin errores.',correction:(e.errores||[]).map(x=>x.correccion).join(' ')}));
+  return r;
+}
+
+async function regradeOne(id){
+  const exam=exams.find(e=>e.id===id);if(!exam)return;
+  exam.scale=getScaleInfo();exam.status='grading';exam.result=null;updateCard(exam);
+  try{exam.result=await gradeExam(exam);exam.status='done';}
+  catch(e){exam.result={score:'—',correct:0,total:'?',letterGrade:'F',summary:`<span class="err">❌ ${e.message}</span>`,details:[],generalComments:''};exam.status='error';}
+  updateCard(exam);updateStats();
+}
+function removeExam(id){
+  exams=exams.filter(e=>e.id!==id);document.getElementById(`card-${id}`)?.remove();updateBadge();
+  if(!exams.length){document.getElementById('emptyState').style.display='block';document.getElementById('gradeBtn').disabled=true;document.getElementById('statsRow').classList.remove('show');}
+  updateStats();
+}
+
+// ─── STATS ───────────────────────────
+function updateStats(){
+  const done=exams.filter(e=>e.status==='done'&&e.result);if(!done.length){document.getElementById('statsRow').classList.remove('show');return;}
+  document.getElementById('statsRow').classList.add('show');
+  const scores=done.map(e=>parseFloat(e.result.score)).filter(s=>!isNaN(s));if(!scores.length)return;
+  const sc=done[0].scale||{pass:5,dec:1},dec=sc.dec??1,pass=sc.pass;
+  const avg=(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(dec);
+  const npass=done.filter(e=>parseFloat(e.result.score)>=pass).length;
+  document.getElementById('sTotal').textContent=done.length;
+  document.getElementById('sAvg').textContent=avg;
+  document.getElementById('sPass').textContent=npass;
+  document.getElementById('sFail').textContent=done.length-npass;
+  document.getElementById('sHigh').textContent=Math.max(...scores).toFixed(dec);
+  document.getElementById('sLow').textContent=Math.min(...scores).toFixed(dec);
+  // Session summary
+  document.getElementById('sessionSummary').classList.add('show');
+  document.getElementById('ss1').textContent=done.length;
+  document.getElementById('ss2').textContent=Math.round(npass/done.length*100)+'%';
+  document.getElementById('ss3').textContent=avg;
+  // Valor pedagógico banner
+  document.getElementById('valorBanner').classList.add('show');
+}
+
+// ─── MODAL ───────────────────────────
+function openModal(id){const idx=exams.findIndex(e=>e.id===id);if(idx===-1)return;modalIdx=idx;renderModal();document.getElementById('modalOverlay').classList.add('open');}
+function renderModal(){
+  const exam=exams[modalIdx];if(!exam)return;
+  document.getElementById('modalImg').src=exam.dataUrl;
+  document.getElementById('modalTitle').textContent=exam.studentName?`Examen · ${exam.studentName}`:exam.file.name;
+  document.getElementById('modalPos').textContent=`${modalIdx+1} / ${exams.length}`;
+  const panel=document.getElementById('modalPanel');
+  if(!exam.result){panel.innerHTML=`<div style="text-align:center;padding:3rem;color:var(--muted)"><div style="font-size:2rem;margin-bottom:.75rem">${exam.status==='grading'?'⏳':'📋'}</div><p>${exam.status==='grading'?'Corrigiendo con IA...':'Examen pendiente de corrección.'}</p></div>`;return;}
+  const r=exam.result,g=r.letterGrade||'?',sc=exam.scale;
+  panel.innerHTML=
+    `<div class="m-section"><div class="sec-hd">Calificación · ${sc?esc(sc.countryName)+' / '+esc(sc.levelName):''}</div>
+      <div class="score-hero"><div class="sh-num sn-${g}">${esc(r.score)}</div><div>
+        <span class="grade-pill gp-${g}" style="font-size:1rem;display:block;margin-bottom:4px">${g}</span>
+        ${sc?`<div style="font-size:.68rem;color:var(--muted);font-family:'IBM Plex Mono',monospace">Escala: ${esc(sc.label)} · Aprobatorio: ${esc(sc.passLabel)}</div>`:''}
+        ${r.puntosMax?`<div style="font-size:.68rem;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-top:2px">${r.puntosObt} / ${r.puntosMax} puntos · ${r.correct}/${r.total} ejercicios correctos</div>`:''}
+      </div></div>
+      ${r.scoreAjustado?`<div class="score-warn">⚖️ La nota se recalculó a partir de la suma de la rúbrica (${r.puntosObt}/${r.puntosMax}). El motor había propuesto ${esc(r.scoreDeclarado)}.</div>`:''}
+    </div>
+    ${legibHTML(r.legibilidad)}
+    ${r.summary?`<div class="m-section"><div class="sec-hd">Hallazgo principal</div><div class="general-box">${r.summary}</div></div>`:''}
+    ${(r.ejercicios||[]).length?`<div class="m-section"><div class="sec-hd">Análisis ejercicio por ejercicio</div>${r.ejercicios.map(exerciseHTML).join('')}</div>`:''}
+    ${diagHTML(r.diagnostico)}
+    ${r.generalComments?`<div class="m-section"><div class="sec-hd">Retroalimentación para el estudiante</div><div class="general-box">${esc(r.generalComments)}</div></div>`:''}
+    ${exam.transcripcion?`<div class="m-section"><div class="sec-hd">Transcripción de la primera pasada</div><div class="ex-quote">${esc(exam.transcripcion)}</div></div>`:''}`;
+}
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+function legibHTML(l){
+  if(!l||!l.nivel)return '';
+  const col={alta:'var(--green)',media:'var(--gold)',baja:'var(--red)'}[l.nivel]||'var(--muted)';
+  return `<div class="legib-bar"><span class="legib-dot" style="background:${col}"></span>
+    <span><b style="color:var(--text)">Legibilidad ${esc(l.nivel)}</b>${l.notas?' — '+esc(l.notas):''}</span></div>`;
+}
+
+function diagHTML(d){
+  if(!d)return '';
+  const b=[];
+  if(d.patrones_recurrentes?.length)b.push(`<div class="ex-sub">Patrones recurrentes</div><ul class="diag-list">${d.patrones_recurrentes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
+  if(d.prerrequisitos_a_reforzar?.length)b.push(`<div class="ex-sub">Prerrequisitos a reforzar</div><ul class="diag-list">${d.prerrequisitos_a_reforzar.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
+  if(d.siguiente_paso)b.push(`<div class="ex-sub">Siguiente paso</div><div style="font-size:.8rem;line-height:1.65;color:#b0bdd4">${esc(d.siguiente_paso)}</div>`);
+  return b.length?`<div class="m-section"><div class="sec-hd">Diagnóstico didáctico</div><div class="general-box">${b.join('')}</div></div>`:'';
+}
+
+function exerciseHTML(e){
+  const v=e.veredicto||'incorrecto';
+  const ic={correcto:'✅',parcial:'⚠️',incorrecto:'❌',no_resuelto:'⬜'}[v]||'❌';
+  const trans=Array.isArray(e.transcripcion_alumno)?e.transcripcion_alumno.join('\n'):(e.transcripcion_alumno||'');
+  const errs=(e.errores||[]).map(x=>`
+    <div class="err-item ${x.arrastre?'arrastre':(x.gravedad||'grave')}">
+      <div class="err-top">
+        <span class="err-chip ${x.gravedad==='grave'?'grave':''}">${esc(x.tipo||'error')}</span>
+        <span class="err-chip">${esc(x.gravedad||'')}</span>
+        ${x.arrastre?'<span class="err-chip">arrastre</span>':''}
+      </div>
+      ${x.renglon?`<div class="err-line">${esc(x.renglon)}</div>`:''}
+      <div class="err-txt"><b>Qué hizo:</b> ${esc(x.que_hizo)}</div>
+      ${x.por_que_esta_mal?`<div class="err-txt"><b>Por qué está mal:</b> ${esc(x.por_que_esta_mal)}</div>`:''}
+      ${x.correccion?`<div class="err-fix">Debía escribir: ${esc(x.correccion)}</div>`:''}
+    </div>`).join('');
+  return `<div class="ex-block ${v}">
+    <div class="ex-head"><strong>${ic} Ejercicio ${esc(e.n)}</strong>
+      <span class="ex-pts">${e.puntos_obtenidos ?? '—'} / ${e.puntos_max ?? '—'} pts</span></div>
+    <div class="ex-body">
+      ${e.enunciado?`<div class="ex-sub">Enunciado</div><div class="ex-quote">${esc(e.enunciado)}</div>`:''}
+      ${trans?`<div class="ex-sub">Lo que escribió el estudiante</div><div class="ex-quote">${esc(trans)}</div>`:''}
+      ${e.respuesta_alumno?`<div class="ex-sub">Respuesta dada</div><div class="ex-quote">${esc(e.respuesta_alumno)}</div>`:''}
+      ${e.solucion_correcta?`<div class="ex-sub">Desarrollo correcto</div>
+        <ol class="ex-steps">${(e.solucion_correcta.pasos||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ol>
+        ${e.solucion_correcta.resultado?`<div class="ex-res">Resultado: ${esc(e.solucion_correcta.resultado)}</div>`:''}`:''}
+      ${errs?`<div class="ex-sub">Errores detectados</div>${errs}`:''}
+      ${(e.aciertos||[]).length?`<div class="ex-sub">Aciertos</div><ul class="ok-list">${e.aciertos.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
+      ${e.justificacion_puntaje?`<div class="pts-just">⚖️ ${esc(e.justificacion_puntaje)}</div>`:''}
+    </div></div>`;
+}
+
+// ─── INFORME IMPRIMIBLE (PDF) ────────
+function printReport(){
+  const done=exams.filter(e=>e.status==='done'&&e.result);
+  if(!done.length){alert('No hay exámenes corregidos todavía.');return;}
+  const sc=done[0].scale||{};
+  const fecha=new Date().toLocaleString('es-ES');
+  const anon=document.getElementById('cfgAnon').checked;
+  const subject=document.getElementById('cfgSubject').value||'Matemáticas';
+  const scores=done.map(e=>parseFloat(e.result.score)).filter(n=>!isNaN(n));
+  const avg=scores.length?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(sc.dec??1):'—';
+  const napr=done.filter(e=>parseFloat(e.result.score)>=sc.pass).length;
+
+  const tabla=`<div class="pr-tablewrap"><table class="pr-table"><thead><tr>
+      <th>#</th><th>${anon?'Código':'Estudiante'}</th><th>Archivo</th><th>Puntos</th><th>Nota</th><th>Letra</th><th>Ej. correctos</th>
+    </tr></thead><tbody>${done.map((e,i)=>`<tr>
+      <td>${i+1}</td><td>${esc(anon?'E-'+String(i+1).padStart(2,'0'):e.studentName)}</td>
+      <td>${esc(e.file.name)}</td>
+      <td>${e.result.puntosMax?e.result.puntosObt+' / '+e.result.puntosMax:'—'}</td>
+      <td><b>${esc(e.result.score)}</b></td><td>${esc(e.result.letterGrade)}</td>
+      <td>${e.result.correct ?? '—'} / ${e.result.total ?? '—'}</td></tr>`).join('')}</tbody></table></div>`;
+
+  const fichas=done.map((e,i)=>{
+    const r=e.result;
+    const ex=(r.ejercicios||[]).map(x=>{
+      const trans=Array.isArray(x.transcripcion_alumno)?x.transcripcion_alumno.join('\n'):(x.transcripcion_alumno||'');
+      const errs=(x.errores||[]).map(er=>`<div class="pr-err">
+          <div><span class="pr-tag">${esc(er.tipo||'error')}</span><span class="pr-tag">${esc(er.gravedad||'')}</span>${er.arrastre?'<span class="pr-tag">arrastre</span>':''}</div>
+          ${er.renglon?`<div class="pr-mono">${esc(er.renglon)}</div>`:''}
+          <div><b>Qué hizo:</b> ${esc(er.que_hizo)}</div>
+          ${er.por_que_esta_mal?`<div><b>Por qué está mal:</b> ${esc(er.por_que_esta_mal)}</div>`:''}
+          ${er.correccion?`<div><b>Debía escribir:</b> ${esc(er.correccion)}</div>`:''}
+        </div>`).join('');
+      return `<div class="pr-ex">
+        <div class="pr-ex-h"><span>Ejercicio ${esc(x.n)} — ${esc(x.veredicto||'')}</span>
+          <span>${x.puntos_obtenidos ?? '—'} / ${x.puntos_max ?? '—'} pts</span></div>
+        ${x.enunciado?`<div class="pr-lbl">Enunciado</div><div class="pr-mono">${esc(x.enunciado)}</div>`:''}
+        ${trans?`<div class="pr-lbl">Lo que escribió el estudiante</div><div class="pr-mono">${esc(trans)}</div>`:''}
+        ${x.solucion_correcta?`<div class="pr-lbl">Desarrollo correcto</div><ol class="pr-steps">${(x.solucion_correcta.pasos||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ol>
+          ${x.solucion_correcta.resultado?`<div><b>Resultado:</b> ${esc(x.solucion_correcta.resultado)}</div>`:''}`:''}
+        ${errs?`<div class="pr-lbl">Errores detectados</div>${errs}`:''}
+        ${(x.aciertos||[]).length?`<div class="pr-lbl">Aciertos</div><ul class="pr-steps">${x.aciertos.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
+        ${x.justificacion_puntaje?`<div class="pr-lbl">Asignación de puntos</div><div>${esc(x.justificacion_puntaje)}</div>`:''}
+      </div>`;
+    }).join('');
+    const d=r.diagnostico||{};
+    return `<div class="pr-exam">
+      <h2>${anon?'Examen E-'+String(i+1).padStart(2,'0'):esc(e.studentName)}</h2>
+      <div class="pr-sub">${esc(e.file.name)} · ${esc(sc.countryName||'')} · ${esc(sc.levelName||'')} · Escala ${esc(sc.label||'')} · Nota <b>${esc(r.score)}</b> (${esc(r.letterGrade)})${r.legibilidad?.nivel?` · Legibilidad ${esc(r.legibilidad.nivel)}`:''}</div>
+      ${r.summary?`<div class="pr-lbl">Hallazgo principal</div><div>${String(r.summary).replace(/<[^>]+>/g,'')}</div>`:''}
+      ${ex}
+      ${(d.patrones_recurrentes||[]).length?`<div class="pr-lbl">Patrones recurrentes</div><ul class="pr-steps">${d.patrones_recurrentes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+      ${(d.prerrequisitos_a_reforzar||[]).length?`<div class="pr-lbl">Prerrequisitos a reforzar</div><ul class="pr-steps">${d.prerrequisitos_a_reforzar.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+      ${d.siguiente_paso?`<div class="pr-lbl">Siguiente paso</div><div>${esc(d.siguiente_paso)}</div>`:''}
+      ${r.generalComments?`<div class="pr-lbl">Retroalimentación</div><div>${esc(r.generalComments)}</div>`:''}
+    </div>`;
+  }).join('');
+
+  document.getElementById('printReport').innerHTML=`
+    <div class="pr-cover">
+      <h1>Informe de corrección — ${esc(subject)}</h1>
+      <div class="pr-meta">${esc(sc.countryName||'')} · ${esc(sc.levelName||'')} · Escala ${esc(sc.label||'')} · Aprobatorio ${esc(sc.passLabel||'')}<br>
+      ${done.length} exámenes · Promedio ${avg} · Aprobados ${napr} de ${done.length} · Generado ${fecha}${anon?' · Modo anónimo':''}</div>
+    </div>
+    ${tabla}
+    ${fichas}
+    <div class="pr-foot">Corrección asistida por inteligencia artificial. Requiere validación docente antes de su publicación como calificación oficial.</div>`;
+  window.print();
+}
+function modalNav(dir){const ni=modalIdx+dir;if(ni<0||ni>=exams.length)return;modalIdx=ni;renderModal();document.getElementById('modalImg').scrollTop=0;document.getElementById('modalPanel').scrollTop=0;}
+function closeModal(e){if(!e||e.target===document.getElementById('modalOverlay')){document.getElementById('modalOverlay').classList.remove('open');document.getElementById('modalImg').src='';}}
+document.addEventListener('keydown',e=>{if(!document.getElementById('modalOverlay').classList.contains('open'))return;if(e.key==='Escape')closeModal();if(e.key==='ArrowRight')modalNav(1);if(e.key==='ArrowLeft')modalNav(-1);});
+
+// ─── FEEDBACK SYSTEM ─────────────────
+let fbState={calif:0,detect:0,claridad:0,tags:[],comment:'',examId:null};
+let feedbacks=[];
+
+function openFeedback(examId){
+  fbState={calif:0,detect:0,claridad:0,tags:[],comment:'',examId};
+  // Reset UI
+  ['calif','detect','claridad'].forEach(d=>setStar(d,0,true));
+  document.querySelectorAll('.fb-tag').forEach(t=>t.classList.remove('sel'));
+  document.getElementById('fbComment').value='';
+  document.getElementById('fbCharCount').textContent='0/280';
+  document.getElementById('fbTagsSection').style.display='none';
+  document.getElementById('fbForm').style.display='';
+  document.getElementById('fbThankYou').style.display='none';
+  document.getElementById('fbOverlay').classList.add('open');
+}
+
+function closeFeedback(e){
+  if(!e||e.target===document.getElementById('fbOverlay'))
+    document.getElementById('fbOverlay').classList.remove('open');
+}
+
+function setStar(dim,val,silent){
+  fbState[dim]=silent?0:val;
+  const row=document.getElementById('stars-'+dim);
+  row.querySelectorAll('.star-btn').forEach((b,i)=>{
+    b.classList.toggle('active',i<val);
+  });
+  if(!silent) checkTagsVisible();
+}
+
+function checkTagsVisible(){
+  const low=fbState.calif>0&&fbState.calif<4||fbState.detect>0&&fbState.detect<4||fbState.claridad>0&&fbState.claridad<4;
+  document.getElementById('fbTagsSection').style.display=low?'':'none';
+}
+
+function toggleTag(el,key){
+  el.classList.toggle('sel');
+  if(el.classList.contains('sel'))fbState.tags.push(key);
+  else fbState.tags=fbState.tags.filter(t=>t!==key);
+}
+
+function submitFeedback(){
+  if(!fbState.calif&&!fbState.detect&&!fbState.claridad){
+    alert('Por favor valore al menos una dimensión con las estrellas.');return;
+  }
+  fbState.comment=document.getElementById('fbComment').value.trim();
+  fbState.timestamp=new Date().toLocaleTimeString('es-CO');
+  // Attach to exam if specific
+  if(fbState.examId){
+    const exam=exams.find(e=>e.id===fbState.examId);
+    if(exam)exam.feedback={...fbState};
+  }
+  feedbacks.push({...fbState});
+  updateFbStats();
+  renderFbList();
+  if(fbState.examId){
+    const exam=exams.find(e=>e.id===fbState.examId);
+    if(exam)updateCard(exam);
+  }
+  document.getElementById('fbForm').style.display='none';
+  document.getElementById('fbThankYou').style.display='';
+  setTimeout(()=>document.getElementById('fbOverlay').classList.remove('open'),2800);
+}
+
+function updateFbStats(){
+  const n=feedbacks.length;
+  document.getElementById('fbCounterNum').textContent=n;
+  document.getElementById('fbStatCount').textContent=n;
+  if(!n)return;
+  const avg=dim=>feedbacks.filter(f=>f[dim]>0).reduce((a,f,_,arr)=>a+f[dim]/arr.length,0);
+  const fmtAvg=dim=>{const v=avg(dim);return v>0?(v.toFixed(1)+' ⭐'):'—'};
+  document.getElementById('fbStatCalif').textContent=fmtAvg('calif');
+  document.getElementById('fbStatDetect').textContent=fmtAvg('detect');
+  document.getElementById('fbStatClaridad').textContent=fmtAvg('claridad');
+}
+
+function renderFbList(){
+  const list=document.getElementById('fbList');
+  if(!feedbacks.length){list.innerHTML='<div style="text-align:center;padding:2.5rem 1rem;color:var(--muted)"><div style="font-size:2rem;margin-bottom:.5rem">💬</div><p style="font-size:.88rem">Aún no hay valoraciones en esta sesión.</p></div>';return;}
+  list.innerHTML=[...feedbacks].reverse().map((f,i)=>{
+    const dims=[f.calif&&`Calificación ${'⭐'.repeat(f.calif)}`,f.detect&&`Detección ${'⭐'.repeat(f.detect)}`,f.claridad&&`Claridad ${'⭐'.repeat(f.claridad)}`].filter(Boolean).join(' · ');
+    const tags=f.tags.map(t=>`<span style="background:var(--s3);color:var(--muted);font-size:.7rem;padding:2px 8px;border-radius:20px;margin:2px">${t.replace(/_/g,' ')}</span>`).join('');
+    return`<div style="background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:.9rem 1.1rem;margin-bottom:.65rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem">
+        <span style="font-size:.8rem;font-weight:700;color:var(--text)">${dims||'Sin puntuación'}</span>
+        <span style="font-size:.68rem;color:var(--muted);font-family:'IBM Plex Mono',monospace">${f.timestamp||''}</span>
+      </div>
+      ${tags?`<div style="margin-bottom:.4rem">${tags}</div>`:''}
+      ${f.comment?`<div style="font-size:.82rem;color:#b0bdd4;line-height:1.55;font-style:italic">"${f.comment}"</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ─── CLEAR (update) ──────────────────
+
+function clearAll(){
+  if(exams.length&&!confirm('¿Eliminar todos los exámenes cargados?'))return;
+  exams=[];idSeq=0;modalIdx=-1;
+  document.getElementById('examGrid').innerHTML='';
+  document.getElementById('emptyState').style.display='block';
+  document.getElementById('statsRow').classList.remove('show');
+  document.getElementById('progressWrap').classList.remove('show');
+  document.getElementById('gradeBtn').disabled=true;
+  document.getElementById('printBtn').style.display='none';
+  document.getElementById('csvBtn').style.display='none';
+  updateBadge();
+}
+function dlCSV(rows,name){
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+const cl=t=>`"${String(t==null?'':t).replace(/<[^>]+>/g,'').replace(/"/g,"'").replace(/\r?\n/g,' / ')}"`;
+
+function exportCSV(){
+  const done=exams.filter(e=>e.status==='done'&&e.result);
+  if(!done.length){alert('No hay exámenes corregidos para exportar.');return;}
+  const anon=document.getElementById('cfgAnon').checked;
+
+  // Hoja 1 — una fila por examen (para pegar en tu Excel de notas)
+  const hdr=['#','Codigo','Estudiante','Archivo','Pais','Nivel','Escala','Puntos_obtenidos','Puntos_max','Calificacion','Letra','Ejercicios_correctos','Ejercicios_total','Aprobatorio','Legibilidad','Hallazgo_principal','Retroalimentacion'];
+  const rows=done.map((e,i)=>{const sc=e.scale||{},r=e.result;
+    return[i+1,'E-'+String(i+1).padStart(2,'0'),cl(anon?'':e.studentName),cl(e.file.name),cl(sc.countryName),cl(sc.levelName),cl(sc.label),
+      r.puntosObt??'',r.puntosMax??'',r.score,r.letterGrade,r.correct??'',r.total??'',cl(sc.passLabel),
+      cl(r.legibilidad?.nivel),cl(r.summary),cl(r.generalComments)];});
+  dlCSV([hdr,...rows],'calificaciones_educorrector.csv');
+
+  // Hoja 2 — una fila por error detectado (para analizar el grupo)
+  const ehdr=['Codigo','Estudiante','Ejercicio','Veredicto','Puntos_obt','Puntos_max','Tipo_error','Gravedad','Arrastre','Renglon','Que_hizo','Por_que_esta_mal','Correccion'];
+  const erows=[];
+  done.forEach((e,i)=>{
+    const code='E-'+String(i+1).padStart(2,'0');
+    (e.result.ejercicios||[]).forEach(x=>{
+      const errs=(x.errores||[]);
+      if(!errs.length){erows.push([code,cl(anon?'':e.studentName),x.n,cl(x.veredicto),x.puntos_obtenidos??'',x.puntos_max??'','','','','','','','']);}
+      errs.forEach(er=>erows.push([code,cl(anon?'':e.studentName),x.n,cl(x.veredicto),x.puntos_obtenidos??'',x.puntos_max??'',
+        cl(er.tipo),cl(er.gravedad),er.arrastre?'si':'no',cl(er.renglon),cl(er.que_hizo),cl(er.por_que_esta_mal),cl(er.correccion)]));
+    });
+  });
+  if(erows.length)setTimeout(()=>dlCSV([ehdr,...erows],'errores_por_ejercicio.csv'),350);
+}
+
+</script>
+<div id="printReport"></div>
+</body>
+</html>

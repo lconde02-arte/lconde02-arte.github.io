@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Del Trazo a la Función — Ambiente Musical</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300&display=swap');
+:root{--ink:#1a1410;--paper:#f5f0e8;--paper2:#ede7d9;--accent:#c0392b;--gold:#d4a017;--blue:#2c5f8a;--green:#2d6a4f;--muted:#7a6f63;--border:#c8bfb0;--r:4px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Mono',monospace;background:var(--paper);color:var(--ink);min-height:100vh;overflow-x:hidden;}
+header{background:var(--ink);color:var(--paper);padding:16px 28px;display:flex;align-items:baseline;gap:18px;border-bottom:3px solid var(--accent);}
+header h1{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:700;}
+header span{font-size:.66rem;opacity:.5;letter-spacing:2px;text-transform:uppercase;}
+.nav{display:flex;border-bottom:2px solid var(--border);background:var(--paper2);overflow-x:auto;}
+.nav-btn{flex:1;min-width:80px;padding:11px 6px;border:none;background:transparent;cursor:pointer;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.8px;color:var(--muted);border-bottom:3px solid transparent;transition:all .2s;text-transform:uppercase;}
+.nav-btn .n{display:block;font-family:'Fraunces',serif;font-size:1.3rem;color:var(--border);line-height:1;margin-bottom:1px;transition:color .2s;}
+.nav-btn:hover{color:var(--ink);}.nav-btn:hover .n{color:var(--muted);}
+.nav-btn.active{color:var(--ink);border-bottom:3px solid var(--accent);background:var(--paper);}
+.nav-btn.active .n{color:var(--accent);}
+main{max-width:1100px;margin:0 auto;padding:24px 20px;}
+.panel{display:none;}.panel.active{display:block;}
+.lbl{font-size:.62rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+h2{font-family:'Fraunces',serif;font-size:1.6rem;font-weight:300;margin-bottom:7px;line-height:1.2;}
+h2 em{font-style:italic;color:var(--accent);}
+.intro{font-size:.8rem;color:var(--muted);line-height:1.7;max-width:620px;margin-bottom:20px;}
+.cw{position:relative;border:2px solid var(--border);background:white;border-radius:var(--r);overflow:hidden;margin-bottom:14px;}
+canvas{display:block;cursor:crosshair;touch-action:none;}
+.ax{position:absolute;inset:0;pointer-events:none;}
+.ax-x{position:absolute;bottom:7px;right:10px;font-family:'Fraunces',serif;font-style:italic;font-size:.8rem;color:var(--muted);}
+.ax-y{position:absolute;top:7px;left:10px;font-family:'Fraunces',serif;font-style:italic;font-size:.8rem;color:var(--muted);}
+.tb{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px;align-items:center;}
+.btn{padding:6px 14px;border:1.5px solid var(--border);background:var(--paper);color:var(--ink);font-family:'DM Mono',monospace;font-size:.71rem;cursor:pointer;border-radius:var(--r);transition:all .14s;}
+.btn:hover{background:var(--paper2);border-color:var(--muted);}
+.btn.p{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.btn.p:hover{background:#333;}
+.btn.d{border-color:var(--accent);color:var(--accent);}
+.btn.d:hover{background:#fdf0ee;}
+.btn:disabled{opacity:.4;cursor:default;}
+.sep{flex:1;}
+.sw-g{display:flex;gap:5px;align-items:center;}
+.sw{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2.5px solid transparent;transition:border-color .14s;}
+.sw.active{border-color:var(--ink);}
+.verd{padding:11px 14px;border-radius:var(--r);font-size:.76rem;line-height:1.6;border-left:4px solid var(--border);background:var(--paper2);min-height:44px;transition:all .3s;margin-top:10px;}
+.verd.ok{border-left-color:var(--green);background:#f0f7f4;color:#1a3d2b;}
+.verd.fail{border-left-color:var(--accent);background:#fdf0ee;color:#5a1a12;}
+.verd.warn{border-left-color:var(--gold);background:#fdf8ec;color:#4a3600;}
+.verd strong{font-weight:500;}
+.two{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start;}
+@media(max-width:720px){.two{grid-template-columns:1fr;}}
+.sb{border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.sb-h{padding:9px 13px;background:var(--ink);color:var(--paper);font-size:.66rem;letter-spacing:2px;text-transform:uppercase;}
+.sb-b{padding:13px;}
+.stat-row{display:flex;gap:12px;margin-bottom:16px;}
+.stat{flex:1;border:1.5px solid var(--border);border-radius:var(--r);padding:9px 10px;text-align:center;}
+.stat .v{font-family:'Fraunces',serif;font-size:1.9rem;font-weight:700;line-height:1;}
+.stat .l{font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-top:2px;}
+.chips{display:flex;flex-direction:column;gap:6px;}
+.chip{display:flex;align-items:flex-start;gap:7px;padding:7px 9px;background:var(--paper2);border:1.5px solid var(--border);border-radius:var(--r);font-size:.7rem;line-height:1.5;transition:all .2s;}
+.chip.v{border-color:var(--accent);background:#fdf0ee;}
+.chip.s{border-color:var(--green);background:#f0f7f4;}
+.chip .ic{flex-shrink:0;margin-top:1px;}
+.pb-w{margin-bottom:7px;}
+.pb-l{display:flex;justify-content:space-between;font-size:.64rem;color:var(--muted);margin-bottom:3px;}
+.pb-bg{height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.pb-f{height:100%;background:var(--accent);border-radius:3px;transition:width .4s;}
+.viz-w{border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:10px;background:#111;}
+.dtbl{width:100%;border-collapse:collapse;font-size:.74rem;margin-bottom:12px;}
+.dtbl th{border-bottom:2px solid var(--ink);padding:5px 9px;text-align:left;font-family:'Fraunces',serif;}
+.dtbl td{padding:4px 9px;border-bottom:1px solid var(--border);color:var(--muted);}
+.def{border:2px solid var(--ink);border-radius:var(--r);padding:13px 15px;margin-bottom:18px;background:var(--paper);position:relative;}
+.def::before{content:'DEFINICIÓN';position:absolute;top:-8px;left:11px;background:var(--paper);padding:0 5px;font-size:.6rem;letter-spacing:2px;color:var(--muted);}
+.def p{font-size:.8rem;line-height:1.7;}
+.def strong{font-family:'Fraunces',serif;font-weight:700;}
+.sound-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:9px;margin-bottom:18px;}
+.sound-card{border:1.5px solid var(--border);border-radius:var(--r);padding:10px 12px;cursor:pointer;transition:all .14s;background:var(--paper);}
+.sound-card:hover{border-color:var(--muted);background:var(--paper2);}
+.sound-card.sel{border-color:var(--accent);background:#fdf0ee;}
+.sound-card .sc-icon{font-size:1.4rem;margin-bottom:3px;}
+.sound-card .sc-name{font-size:.7rem;font-weight:500;margin-bottom:1px;}
+.sound-card .sc-type{font-size:.6rem;color:var(--muted);}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:18px;}
+.gc{border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;background:white;}
+.gc img{display:block;width:100%;height:80px;object-fit:cover;}
+.gc .gcl{padding:4px 7px;font-size:.63rem;background:var(--paper2);display:flex;align-items:center;gap:4px;}
+.bdg{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.bdg.fn{background:var(--green);}.bdg.nfn{background:var(--accent);}
+
+/* ══ RETO GAME ══ */
+.reto-wrap{background:#0d1117;border-radius:var(--r);padding:20px;color:var(--paper);margin-bottom:20px;border:2px solid #222;}
+.reto-title{font-family:'Fraunces',serif;font-size:1.4rem;margin-bottom:4px;color:white;}
+.reto-sub{font-size:.7rem;opacity:.55;margin-bottom:16px;letter-spacing:.5px;}
+.lvl-tabs{display:flex;gap:8px;margin-bottom:16px;}
+.lvl-btn{flex:1;padding:9px 8px;border:1.5px solid rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.45);font-family:'DM Mono',monospace;font-size:.65rem;cursor:pointer;border-radius:var(--r);transition:all .15s;text-transform:uppercase;letter-spacing:.8px;}
+.lvl-btn.active{background:rgba(212,160,23,.15);border-color:var(--gold);color:var(--gold);}
+.reto-btn{padding:7px 16px;border:1.5px solid rgba(255,255,255,.2);background:transparent;color:var(--paper);font-family:'DM Mono',monospace;font-size:.69rem;cursor:pointer;border-radius:var(--r);transition:all .14s;letter-spacing:.4px;}
+.reto-btn:hover{background:rgba(255,255,255,.08);}
+.reto-btn.rp{background:var(--accent);border-color:var(--accent);}
+.reto-btn.rp:hover{background:#a93226;}
+.reto-btn.rg{background:var(--green);border-color:var(--green);}
+.reto-btn:disabled{opacity:.3;cursor:default;}
+.reto-hud{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center;}
+.reto-stat{background:rgba(255,255,255,.07);border-radius:var(--r);padding:6px 12px;font-size:.68rem;}
+.reto-stat strong{font-family:'Fraunces',serif;font-size:1.25rem;display:block;line-height:1;}
+/* score-sheet preview (Nivel 1) */
+.score-sheet-wrap{border:2px solid #2a2a2a;border-radius:var(--r);overflow:hidden;background:#0a0e14;margin-bottom:10px;}
+#scoreSheet{display:block;width:100%;}
+
+/* draw canvas shared */
+.draw-wrap{border:2px solid #333;border-radius:var(--r);overflow:hidden;background:#0d1117;margin-bottom:10px;position:relative;}
+#drawCanvas{display:block;width:100%;cursor:crosshair;touch-action:none;}
+.draw-overlay{position:absolute;inset:0;pointer-events:none;}
+.draw-ax-y{position:absolute;top:6px;left:8px;font-family:'Fraunces',serif;font-style:italic;font-size:.75rem;color:rgba(255,255,255,.3);}
+.draw-ax-x{position:absolute;bottom:6px;right:8px;font-family:'Fraunces',serif;font-style:italic;font-size:.75rem;color:rgba(255,255,255,.3);}
+.reto-feedback{margin-top:8px;padding:9px 12px;background:rgba(255,255,255,.05);border-radius:var(--r);font-size:.72rem;min-height:40px;line-height:1.6;}
+.score-display{font-family:'Fraunces',serif;font-size:3.2rem;font-weight:700;color:var(--gold);line-height:1;margin:8px 0;}
+
+/* cierre */
+.cierre-card{border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:14px;}
+.cc-h{padding:9px 13px;background:var(--ink);color:var(--paper);font-size:.66rem;letter-spacing:2px;text-transform:uppercase;}
+.cc-b{padding:14px;font-size:.79rem;line-height:1.8;color:var(--muted);}
+.cc-b strong{color:var(--ink);}
+.refl-q{margin-bottom:10px;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--r);background:var(--paper2);}
+.refl-q p{font-size:.76rem;line-height:1.6;margin-bottom:6px;}
+.refl-q textarea{width:100%;height:52px;resize:vertical;font-family:'DM Mono',monospace;font-size:.7rem;border:1px solid var(--border);border-radius:2px;padding:5px;background:white;color:var(--ink);}
+</style>
+</head>
+<body>
+<header>
+  <h1>Del Trazo a la Función</h1>
+  <span>Matemáticas &amp; Música · 3º ESO</span>
+</header>
+<nav class="nav">
+  <button class="nav-btn active" onclick="goPhase(0)"><span class="n">1</span>Escucha y Traza</button>
+  <button class="nav-btn" onclick="goPhase(1)"><span class="n">2</span>Trazo-Relación</button>
+  <button class="nav-btn" onclick="goPhase(2)"><span class="n">3</span>¿Es Función?</button>
+  <button class="nav-btn" onclick="goPhase(3)"><span class="n">4</span>Galería</button>
+  <button class="nav-btn" onclick="goPhase(4)"><span class="n">5</span>Reto-Juego</button>
+  <button class="nav-btn" onclick="goPhase(5)"><span class="n">6</span>Cierre</button>
+</nav>
+<main>
+
+<!-- ═══ FASE 1 ═══ -->
+<div class="panel active" id="ph0">
+  <p class="lbl">Fase 1 · Punto de partida</p>
+  <h2>Escucha el sonido,<br><em>dibuja lo que sientes</em></h2>
+  <p class="intro">Selecciona un tipo de sonido y pulsa Reproducir. Traza en el lienzo la trayectoria de la frecuencia. Hay tres tipos: <strong>continuos</strong> (glissando, sin saltos), <strong>discretos</strong> (notas separadas) y <strong>acordes</strong> (varias notas simultáneas).</p>
+  <div class="sound-grid" id="soundGrid"></div>
+  <div class="viz-w"><canvas id="soundViz" style="width:100%;height:52px"></canvas></div>
+  <div class="tb">
+    <button class="btn p" id="playBtn1" onclick="playSelected()">▶ Reproducir</button>
+    <button class="btn d" onclick="clearCanvas('c1')">✕ Borrar</button>
+    <div class="sep"></div>
+    <div class="sw-g" id="sw1">
+      <div class="sw active" style="background:#1a1410" data-c="#1a1410" onclick="setSw(this,'sw1')"></div>
+      <div class="sw" style="background:#c0392b" data-c="#c0392b" onclick="setSw(this,'sw1')"></div>
+      <div class="sw" style="background:#2c5f8a" data-c="#2c5f8a" onclick="setSw(this,'sw1')"></div>
+      <div class="sw" style="background:#2d6a4f" data-c="#2d6a4f" onclick="setSw(this,'sw1')"></div>
+    </div>
+  </div>
+  <div class="cw"><canvas id="c1" style="width:100%;height:220px"></canvas>
+    <div class="ax"><div class="ax-y">↑ frecuencia</div><div class="ax-x">tiempo →</div></div></div>
+  <div class="verd" id="v1">Selecciona un sonido y dibuja tu trazo.</div>
+  <div style="margin-top:14px"><button class="btn p" onclick="goPhase(1)">Continuar →</button></div>
+</div>
+
+<!-- ═══ FASE 2 ═══ -->
+<div class="panel" id="ph1">
+  <p class="lbl">Fase 2 · Del gesto al eje</p>
+  <h2>Cada punto del trazo<br><em>tiene dos coordenadas</em></h2>
+  <p class="intro">El eje x es el <strong>tiempo</strong>, el eje y es la <strong>frecuencia</strong>. Dibuja mientras escuchas. ¿Para cada x hay un único y?</p>
+  <div class="two">
+    <div>
+      <div class="tb">
+        <button class="btn p" id="playBtn2" onclick="playGlissP2()">▶ Reproducir</button>
+        <button class="btn d" onclick="clearCanvas('c2');clearTable()">✕ Borrar</button>
+        <div class="sep"></div>
+        <div class="sw-g" id="sw2">
+          <div class="sw active" style="background:#1a1410" data-c="#1a1410" onclick="setSw(this,'sw2')"></div>
+          <div class="sw" style="background:#c0392b" data-c="#c0392b" onclick="setSw(this,'sw2')"></div>
+          <div class="sw" style="background:#2c5f8a" data-c="#2c5f8a" onclick="setSw(this,'sw2')"></div>
+        </div>
+      </div>
+      <div class="cw"><canvas id="c2" style="width:100%;height:250px"></canvas>
+        <div class="ax"><div class="ax-y">↑ y (frecuencia)</div><div class="ax-x">x (tiempo) →</div></div></div>
+      <div class="verd" id="v2">Dibuja para registrar pares.</div>
+    </div>
+    <div>
+      <div class="sb"><div class="sb-h">Pares (x, y)</div>
+        <div class="sb-b" style="max-height:270px;overflow-y:auto">
+          <table class="dtbl"><thead><tr><th>x</th><th>y</th></tr></thead><tbody id="ptb"></tbody></table>
+          <p id="mvn" style="font-size:.67rem;color:var(--muted)"></p>
+        </div>
+      </div>
+      <div style="margin-top:9px">
+        <div class="chips">
+          <div class="chip" id="rc1"><span class="ic">○</span><span>Para cada x, ¿hay un único y?</span></div>
+          <div class="chip" id="rc2"><span class="ic">○</span><span>¿El trazo avanza en x?</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:16px"><button class="btn p" onclick="goPhase(2)">Continuar →</button></div>
+</div>
+
+<!-- ═══ FASE 3 ═══ -->
+<div class="panel" id="ph2">
+  <p class="lbl">Fase 3 · Criterio formal</p>
+  <h2>¿Tu trazo <em>es</em> una función?</h2>
+  <div class="def"><p>Una relación es una <strong>función</strong> si a cada x le corresponde <strong>exactamente un</strong> y. Criterio visual: ninguna recta vertical corta la gráfica más de una vez.</p></div>
+  <div class="two">
+    <div>
+      <div class="tb">
+        <button class="btn d" onclick="clearCanvas('c3');resetAn()">✕ Borrar</button>
+        <button class="btn p" id="anBtn" onclick="startAn()">Analizar trazo</button>
+        <button class="btn" id="saveBtn" style="display:none" onclick="saveGal()">💾 Guardar</button>
+        <div class="sep"></div>
+        <div class="sw-g" id="sw3">
+          <div class="sw active" style="background:#1a1410" data-c="#1a1410" onclick="setSw(this,'sw3')"></div>
+          <div class="sw" style="background:#c0392b" data-c="#c0392b" onclick="setSw(this,'sw3')"></div>
+          <div class="sw" style="background:#2c5f8a" data-c="#2c5f8a" onclick="setSw(this,'sw3')"></div>
+          <div class="sw" style="background:#2d6a4f" data-c="#2d6a4f" onclick="setSw(this,'sw3')"></div>
+        </div>
+      </div>
+      <div class="cw"><canvas id="c3" style="width:100%;height:270px"></canvas>
+        <div class="ax"><div class="ax-y">↑ y</div><div class="ax-x">x →</div></div></div>
+      <div class="verd" id="v3">Dibuja y pulsa «Analizar trazo».</div>
+    </div>
+    <div>
+      <div class="sb"><div class="sb-h">Criterios</div>
+        <div class="sb-b">
+          <div class="chips" id="crit">
+            <div class="chip" id="cr0"><span class="ic" id="ic0">○</span><span>Trazo dibujado</span></div>
+            <div class="chip" id="cr1"><span class="ic" id="ic1">○</span><span><strong>Criterio vertical</strong></span></div>
+            <div class="chip" id="cr2"><span class="ic" id="ic2">○</span><span>Sin retroceso en x</span></div>
+            <div class="chip" id="cr3"><span class="ic" id="ic3">○</span><span id="cr3t">Veredicto pendiente</span></div>
+          </div>
+          <div style="margin-top:11px">
+            <div class="pb-w"><div class="pb-l"><span>Verificadas</span><span id="pct">0%</span></div>
+            <div class="pb-bg"><div class="pb-f" id="pb" style="width:0%"></div></div></div>
+          </div>
+          <div style="margin-top:11px;border-top:1px solid var(--border);padding-top:10px">
+            <p class="lbl">Colección</p>
+            <div class="stat-row">
+              <div class="stat"><div class="v" id="cFn" style="color:var(--green)">0</div><div class="l">Funciones</div></div>
+              <div class="stat"><div class="v" id="cNfn" style="color:var(--accent)">0</div><div class="l">No fn</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:13px"><button class="btn p" onclick="goPhase(3)">Ver galería →</button></div>
+</div>
+
+<!-- ═══ FASE 4 ═══ -->
+<div class="panel" id="ph3">
+  <p class="lbl">Fase 4 · Colección</p>
+  <h2>Galería de <em>tus trazos</em></h2>
+  <p class="intro">¿Qué forma tienen los trazos que sí son funciones? ¿Qué comparten los que no lo son?</p>
+  <div class="gal" id="gal"><div style="grid-column:1/-1;color:var(--muted);font-size:.77rem;padding:14px 0">Aún no has guardado trazos. Ve a la Fase 3.</div></div>
+  <div id="galStats" style="display:none">
+    <div class="stat-row" style="max-width:300px">
+      <div class="stat"><div class="v" id="gFn" style="color:var(--green)">0</div><div class="l">Funciones</div></div>
+      <div class="stat"><div class="v" id="gNfn" style="color:var(--accent)">0</div><div class="l">No fn</div></div>
+      <div class="stat"><div class="v" id="gTot" style="color:var(--blue)">0</div><div class="l">Total</div></div>
+    </div>
+  </div>
+  <div style="margin-top:16px"><button class="btn p" onclick="goPhase(4)">Ir al Reto-Juego →</button></div>
+</div>
+
+<!-- ═══ FASE 5: RETO-JUEGO ═══ -->
+<div class="panel" id="ph4">
+  <div class="reto-wrap">
+    <div class="reto-title">Reto-Juego</div>
+    <div class="reto-sub">Una línea de tiempo sonora combina segmentos continuos, discretos y acordes. Traza su representación gráfica y determina si es función.</div>
+
+    <div class="lvl-tabs">
+      <button class="lvl-btn active" id="lb0" onclick="setLevel(0)">Nivel 1 — Escucha, luego traza</button>
+      <button class="lvl-btn" id="lb1" onclick="setLevel(1)">Nivel 2 — Traza mientras suena</button>
+    </div>
+
+    <!-- NIVEL 1 -->
+    <div id="lvl1UI">
+      <div id="l1info" style="font-size:.68rem;opacity:.6;margin-bottom:10px;letter-spacing:.5px">
+        Reto 1/4 &nbsp;·&nbsp; <span id="l1hint">Pulsa ▶ Reproducir. Escucha la secuencia completa, luego dibuja tu trazo.</span>
+      </div>
+      <!-- Partitura: oculta hasta evaluar -->
+      <div id="scoreReveal" style="display:none;margin-bottom:10px">
+        <div style="font-size:.62rem;opacity:.5;margin-bottom:4px;letter-spacing:1px;text-transform:uppercase">Partitura de referencia — compara con tu trazo</div>
+        <div class="score-sheet-wrap"><canvas id="scoreSheet" style="width:100%;height:110px"></canvas></div>
+      </div>
+      <div style="font-size:.62rem;opacity:.45;margin-bottom:5px;letter-spacing:.5px">TU TRAZO &mdash; frecuencia (y) vs tiempo (x)</div>
+      <div class="draw-wrap">
+        <canvas id="drawCanvas" style="width:100%;height:230px"></canvas>
+        <div class="draw-overlay"><div class="draw-ax-y">↑ y (frecuencia)</div><div class="draw-ax-x">x (tiempo) →</div></div>
+      </div>
+      <!-- Retry counter -->
+      <div id="retryInfo" style="font-size:.68rem;opacity:.5;margin-top:6px;display:none">
+        Intento <span id="retryCount">1</span> · Escucha de nuevo y vuelve a trazar
+      </div>
+    </div>
+
+    <!-- NIVEL 2: Juego — eje x=tiempo, eje y=frecuencia, pelota + obstáculos -->
+    <div id="lvl2UI" style="display:none">
+      <div id="l2info" style="font-size:.68rem;opacity:.6;margin-bottom:8px;letter-spacing:.5px">
+        Nivel 2 · Reto <span id="l2round">1</span>/4 &nbsp;·&nbsp; <span id="l2hint">Pulsa ▶ para que suene la secuencia. Guía la pelota con el ratón/dedo para que su trayectoria coincida con la frecuencia.</span>
+      </div>
+      <!-- Game canvas: x=tiempo, y=frecuencia, pelota que el estudiante guía -->
+      <div style="border:2px solid #2a2a2a;border-radius:var(--r);overflow:hidden;background:#060b12;position:relative">
+        <canvas id="gameCanvas" style="width:100%;height:300px;display:block;cursor:none;touch-action:none"></canvas>
+      </div>
+      <!-- Lives + combo -->
+      <div style="display:flex;gap:10px;margin-top:8px;align-items:center;flex-wrap:wrap">
+        <div class="reto-stat"><strong id="livesDisplay">♥♥♥</strong>vidas</div>
+        <div class="reto-stat"><strong id="comboDisplay">×1</strong>combo</div>
+        <div class="reto-stat"><strong id="accuracyDisplay">—</strong>precisión</div>
+        <div class="reto-stat" style="flex:1"></div>
+        <div style="font-size:.65rem;opacity:.45">Mueve el ratón/dedo verticalmente para guiar la melodía</div>
+      </div>
+    </div>
+
+    <!-- HUD Controls -->
+    <div class="reto-hud">
+      <button class="reto-btn rp" id="rPlay" onclick="retoPlay()">▶ Reproducir</button>
+      <button class="reto-btn" onclick="retoClear()">✕ Borrar trazo</button>
+      <button class="reto-btn rg" id="rEval" onclick="retoEval()" style="display:none">✓ Evaluar</button>
+      <button class="reto-btn" id="rNext" onclick="retoNext()" style="display:none">→ Siguiente reto</button>
+      <div class="sep"></div>
+      <div class="reto-stat"><strong id="rScore">0</strong>puntos</div>
+      <div class="reto-stat"><strong id="rRound">1/4</strong>ronda</div>
+    </div>
+    <div class="reto-feedback" id="rFeedback">Pulsa Reproducir para escuchar la secuencia.</div>
+
+    <!-- End screen -->
+    <div id="retoEnd" style="display:none;text-align:center;padding:24px 0">
+      <div style="font-size:.65rem;opacity:.5;letter-spacing:2px;text-transform:uppercase;margin-bottom:3px">Puntuación final</div>
+      <div class="score-display" id="finalScore">0</div>
+      <div style="font-size:.78rem;opacity:.65;margin-bottom:16px" id="finalMsg"></div>
+      <button class="reto-btn rp" onclick="retoRestart()">↺ Jugar de nuevo</button>
+    </div>
+
+  </div>
+  <div style="margin-top:4px"><button class="btn p" onclick="goPhase(5)">Ir al cierre →</button></div>
+</div>
+
+<!-- ═══ FASE 6: CIERRE ═══ -->
+<div class="panel" id="ph5">
+  <p class="lbl">Fase 6 · Actividad de cierre</p>
+  <h2>Lo que aprendiste:<br><em>conecta las ideas</em></h2>
+  <div class="cierre-card"><div class="cc-h">Tu recorrido</div><div class="cc-b" id="cierreSummary">Completa las fases para ver tu resumen.</div></div>
+  <p class="lbl" style="margin-bottom:8px">La definición en tus palabras</p>
+  <div class="refl-q"><p>Escribe con tus propias palabras qué es una función, usando el contexto musical:</p><textarea placeholder="Una función es…  Por ejemplo, en música…" style="height:72px"></textarea></div>
+  <p class="lbl" style="margin-top:16px;margin-bottom:8px">Preguntas de reflexión</p>
+  <div class="refl-q"><p><strong>1.</strong> Un glissando produce una curva continua que es función. Un acorde no puede representarse como función de una variable. ¿Por qué?</p><textarea placeholder="Tu respuesta…"></textarea></div>
+  <div class="refl-q"><p><strong>2.</strong> En el Reto-Juego, ¿qué segmentos fueron más difíciles de trazar? ¿Los acordes, los discretos o los continuos? ¿Por qué?</p><textarea placeholder="Tu respuesta…"></textarea></div>
+  <div class="refl-q"><p><strong>3.</strong> Si el eje x fuera la frecuencia y el eje y fuera el tiempo, ¿seguiría siendo función la gráfica de una melodía?</p><textarea placeholder="Tu respuesta…"></textarea></div>
+</div>
+
+</main>
+<script>
+// ══════════════════════════════════════════════════
+//  STATE & CONFIG
+// ══════════════════════════════════════════════════
+const CV={},CTX={},PATHS={},DRAW={};
+const SW={sw1:'#1a1410',sw2:'#1a1410',sw3:'#1a1410'};
+let gallery=[];
+let anMode=false,vX=null;
+let audioCtx=null;
+let selSound=0;
+let pairData=[];
+
+// ══════════════════════════════════════════════════
+//  SOUNDS
+// ══════════════════════════════════════════════════
+const SOUNDS=[
+  {id:0,name:'Grave → Agudo',icon:'↗',type:'cont',kind:'up'},
+  {id:1,name:'Agudo → Grave',icon:'↘',type:'cont',kind:'down'},
+  {id:2,name:'Ondulado',icon:'∿',type:'cont',kind:'wave'},
+  {id:3,name:'Arco ↑↓',icon:'⌒',type:'cont',kind:'arch'},
+  {id:4,name:'Escala ascendente',icon:'♩',type:'disc',kind:'disc-up'},
+  {id:5,name:'Escala descendente',icon:'♪',type:'disc',kind:'disc-down'},
+  {id:6,name:'Saltos',icon:'⤴',type:'disc',kind:'jumps'},
+  {id:7,name:'Acorde mayor',icon:'𝄞',type:'chord',kind:'major'},
+  {id:8,name:'Acorde menor',icon:'♭',type:'chord',kind:'minor'},
+  {id:9,name:'Trémolo',icon:'≋',type:'chord',kind:'tremolo'},
+];
+function buildSoundGrid(){
+  const g=document.getElementById('soundGrid');g.innerHTML='';
+  SOUNDS.forEach((s,i)=>{
+    const d=document.createElement('div');d.className='sound-card'+(i===0?' sel':'');
+    d.innerHTML=`<div class="sc-icon">${s.icon}</div><div class="sc-name">${s.name}</div><div class="sc-type">${s.type==='cont'?'Continuo':s.type==='disc'?'Discreto':'Acorde'}</div>`;
+    d.onclick=()=>{selSound=i;document.querySelectorAll('.sound-card').forEach(c=>c.classList.remove('sel'));d.classList.add('sel');};
+    g.appendChild(d);
+  });
+}
+
+// ══════════════════════════════════════════════════
+//  AUDIO ENGINE
+// ══════════════════════════════════════════════════
+function getAC(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+
+function playKind(kind,dur,onDone,vizId){
+  const ac=getAC();
+  const master=ac.createGain();
+  const t=ac.currentTime;
+  master.gain.setValueAtTime(0,t);master.gain.linearRampToValueAtTime(0.26,t+0.07);
+  master.gain.setValueAtTime(0.26,t+dur-0.1);master.gain.linearRampToValueAtTime(0,t+dur);
+  master.connect(ac.destination);
+  const lo=130,hi=880;
+
+  if(kind==='up'){const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(lo,t);o.frequency.exponentialRampToValueAtTime(hi,t+dur);o.connect(master);o.start(t);o.stop(t+dur);}
+  else if(kind==='down'){const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(hi,t);o.frequency.exponentialRampToValueAtTime(lo,t+dur);o.connect(master);o.start(t);o.stop(t+dur);}
+  else if(kind==='wave'){const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(lo,t);o.frequency.exponentialRampToValueAtTime(hi,t+dur*.33);o.frequency.exponentialRampToValueAtTime(lo*1.5,t+dur*.66);o.frequency.exponentialRampToValueAtTime(hi*.7,t+dur);o.connect(master);o.start(t);o.stop(t+dur);}
+  else if(kind==='arch'){const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(lo,t);o.frequency.exponentialRampToValueAtTime(hi,t+dur*.5);o.frequency.exponentialRampToValueAtTime(lo,t+dur);o.connect(master);o.start(t);o.stop(t+dur);}
+  else if(kind==='disc-up'){const ns=[261.63,293.66,329.63,349.23,392,440,493.88,523.25];const st=dur/ns.length;ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t+i*st);g.gain.setValueAtTime(0,t+i*st);g.gain.linearRampToValueAtTime(0.5,t+i*st+.03);g.gain.linearRampToValueAtTime(0,t+i*st+st*.8);o.connect(g);g.connect(master);o.start(t+i*st);o.stop(t+i*st+st);});}
+  else if(kind==='disc-down'){const ns=[523.25,493.88,440,392,349.23,329.63,293.66,261.63];const st=dur/ns.length;ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t+i*st);g.gain.setValueAtTime(0,t+i*st);g.gain.linearRampToValueAtTime(0.5,t+i*st+.03);g.gain.linearRampToValueAtTime(0,t+i*st+st*.8);o.connect(g);g.connect(master);o.start(t+i*st);o.stop(t+i*st+st);});}
+  else if(kind==='jumps'){const ns=[392,261.63,523.25,329.63,587.33,220,440];const st=dur/ns.length;ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,t+i*st);g.gain.setValueAtTime(0,t+i*st);g.gain.linearRampToValueAtTime(0.5,t+i*st+.02);g.gain.linearRampToValueAtTime(0,t+i*st+st*.7);o.connect(g);g.connect(master);o.start(t+i*st);o.stop(t+i*st+st);});}
+  else if(kind==='major'){[261.63,329.63,392].forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.18,t+.06);g.gain.linearRampToValueAtTime(0,t+dur-.08);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur);});}
+  else if(kind==='minor'){[261.63,311.13,392].forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.18,t+.06);g.gain.linearRampToValueAtTime(0,t+dur-.08);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur);});}
+  else if(kind==='tremolo'){const o=ac.createOscillator(),lfo=ac.createOscillator(),lG=ac.createGain();o.type='sine';o.frequency.setValueAtTime(440,t);lfo.frequency.setValueAtTime(7,t);lG.gain.setValueAtTime(0.12,t);lfo.connect(lG);lG.connect(master.gain);o.connect(master);master.gain.setValueAtTime(0.26,t);lfo.start(t);lfo.stop(t+dur);o.start(t);o.stop(t+dur);}
+
+  if(vizId){
+    const an=ac.createAnalyser();an.fftSize=256;master.connect(an);
+    const vc=document.getElementById(vizId);if(!vc)return schedEnd();
+    const vx=vc.getContext('2d'),vw=vc.width=vc.offsetWidth||400,vh=vc.height=52;
+    const buf=new Uint8Array(an.frequencyBinCount);let raf;
+    const drw=()=>{an.getByteTimeDomainData(buf);vx.fillStyle='#111';vx.fillRect(0,0,vw,vh);vx.strokeStyle='#c0392b';vx.lineWidth=1.5;vx.beginPath();const sl=vw/buf.length;for(let i=0;i<buf.length;i++){const y=(buf[i]/128)*vh/2;i===0?vx.moveTo(i*sl,y):vx.lineTo(i*sl,y);}vx.stroke();if(ac.currentTime<t+dur+.3)raf=requestAnimationFrame(drw);else{cancelAnimationFrame(raf);if(onDone)onDone();}};drw();
+  } else {schedEnd();}
+  function schedEnd(){setTimeout(()=>{if(onDone)onDone();},dur*1000+200);}
+}
+
+function playSelected(){
+  const s=SOUNDS[selSound];const btn=document.getElementById('playBtn1');
+  btn.textContent='♪ Sonando…';btn.disabled=true;
+  playKind(s.kind,3.2,()=>{
+    btn.textContent='▶ Reproducir';btn.disabled=false;
+    const m={cont:'<strong>Continuo:</strong> la frecuencia se deslizó sin saltos — una curva continua. Es función.',disc:'<strong>Discreto:</strong> notas separadas. Si cada instante tiene una sola frecuencia, sigue siendo función.',chord:'<strong>Acorde:</strong> varias frecuencias al mismo instante. Un mismo x tiene múltiples y simultáneos — <em>no puede</em> representarse como función de una variable.'};
+    setV('v1','ok',m[s.type]);
+  },'soundViz');
+}
+function playGlissP2(){const btn=document.getElementById('playBtn2');btn.textContent='♪ Sonando…';btn.disabled=true;playKind('wave',3.2,()=>{btn.textContent='▶ Reproducir';btn.disabled=false;},'soundViz');}
+
+// ══════════════════════════════════════════════════
+//  CANVAS ENGINE (Fases 1-3)
+// ══════════════════════════════════════════════════
+function initC(id){
+  const el=document.getElementById(id);if(!el)return;
+  CV[id]=el;CTX[id]=el.getContext('2d');PATHS[id]=[];DRAW[id]=false;
+  el.addEventListener('mousedown',e=>cSD(e,id));el.addEventListener('mousemove',e=>cMV(e,id));
+  el.addEventListener('mouseup',()=>cED(id));el.addEventListener('mouseleave',()=>cED(id));
+  el.addEventListener('touchstart',e=>{e.preventDefault();cSD(e.touches[0],id);},{passive:false});
+  el.addEventListener('touchmove',e=>{e.preventDefault();cMV(e.touches[0],id);},{passive:false});
+  el.addEventListener('touchend',()=>cED(id));
+}
+['c1','c2','c3'].forEach(initC);
+
+function resizeAll(){
+  ['c1','c2','c3'].forEach(id=>{
+    const el=CV[id];if(!el)return;const r=el.getBoundingClientRect();if(r.width<10)return;
+    const dpr=window.devicePixelRatio||1,h=parseInt(el.style.height)||220;
+    el.width=r.width*dpr;el.height=h*dpr;CTX[id]=el.getContext('2d');CTX[id].scale(dpr,dpr);
+    drawGrid(id);redrawP(id);
+  });
+  retoResizeAll();
+}
+window.addEventListener('resize',resizeAll);
+
+function gp(e,el){const r=el.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function cSD(e,id){if(id==='c3'&&anMode){svX(e);return;}DRAW[id]=true;PATHS[id].push([]);const p=gp(e,CV[id]);PATHS[id][PATHS[id].length-1].push(p);CTX[id].beginPath();CTX[id].moveTo(p.x,p.y);if(id==='c2')recPair(p);}
+function cMV(e,id){if(id==='c3'&&anMode){mvX(e);return;}if(!DRAW[id])return;const p=gp(e,CV[id]);const sw=id==='c1'?'sw1':id==='c2'?'sw2':'sw3';PATHS[id][PATHS[id].length-1].push(p);CTX[id].lineWidth=2.5;CTX[id].strokeStyle=SW[sw];CTX[id].lineCap='round';CTX[id].lineJoin='round';CTX[id].lineTo(p.x,p.y);CTX[id].stroke();if(id==='c2')recPair(p);}
+function cED(id){DRAW[id]=false;if(id==='c2')anP2();if(id==='c3')chkDrawn();}
+function clearCanvas(id){PATHS[id]=[];drawGrid(id);}
+
+function drawGrid(id){
+  const el=CV[id];if(!el)return;const ctx=CTX[id],dpr=window.devicePixelRatio||1,w=el.width/dpr,h=el.height/dpr;
+  ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='#ede7d9';ctx.lineWidth=1;
+  for(let x=0;x<w;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+  for(let y=0;y<h;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+  if(id==='c2'||id==='c3'){
+    const ox=40,oy=h-34;ctx.strokeStyle='#1a1410';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(w-10,oy);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(w-13,oy-5);ctx.lineTo(w-7,oy);ctx.lineTo(w-13,oy+5);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox,10);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(ox-5,14);ctx.lineTo(ox,8);ctx.lineTo(ox+5,14);ctx.stroke();
+    ctx.fillStyle='#7a6f63';ctx.font='10px DM Mono,monospace';ctx.textAlign='center';
+    for(let i=1;i<Math.floor((w-ox-10)/40);i++){const tx=ox+i*40;ctx.beginPath();ctx.moveTo(tx,oy-3);ctx.lineTo(tx,oy+3);ctx.stroke();ctx.fillText(i,tx,oy+12);}
+    ctx.textAlign='right';
+    for(let j=1;j<Math.floor((oy-10)/40);j++){const ty=oy-j*40;ctx.beginPath();ctx.moveTo(ox-3,ty);ctx.lineTo(ox+3,ty);ctx.stroke();ctx.fillText(j,ox-6,ty+4);}
+  }
+}
+function redrawP(id){
+  drawGrid(id);const sw=id==='c1'?'sw1':id==='c2'?'sw2':'sw3';
+  PATHS[id].forEach(seg=>{if(seg.length<2)return;const ctx=CTX[id];ctx.beginPath();ctx.moveTo(seg[0].x,seg[0].y);for(let i=1;i<seg.length;i++)ctx.lineTo(seg[i].x,seg[i].y);ctx.strokeStyle=SW[sw];ctx.lineWidth=2.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();});
+}
+function setSw(el,grp){document.querySelectorAll('#'+grp+' .sw').forEach(s=>s.classList.remove('active'));el.classList.add('active');SW[grp]=el.dataset.c;}
+
+// ══════════════════════════════════════════════════
+//  PHASE NAV
+// ══════════════════════════════════════════════════
+function goPhase(n){
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i===n));
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('active',i===n));
+  if(n===5)buildCierre();
+  setTimeout(resizeAll,60);
+}
+
+// ══════════════════════════════════════════════════
+//  FASE 2: PAIR TABLE
+// ══════════════════════════════════════════════════
+function clearTable(){pairData=[];document.getElementById('ptb').innerHTML='';document.getElementById('mvn').textContent='';['rc1','rc2'].forEach(id=>{const el=document.getElementById(id);el.className='chip';el.querySelector('.ic').textContent='○';});setV('v2','','Dibuja para registrar pares.');}
+function recPair(pos){
+  const el=CV['c2'],dpr=window.devicePixelRatio||1,h=el.height/dpr,ox=40,oy=h-34;
+  const xv=Math.round(pos.x-ox),yv=Math.round(oy-pos.y);if(xv<0||yv<0)return;
+  if(pairData.length>0&&Math.abs(xv-pairData[pairData.length-1].x)<18)return;
+  pairData.push({x:xv,y:yv});if(pairData.length>12)return;
+  const tr=document.createElement('tr');tr.innerHTML=`<td>${xv}</td><td>${yv}</td>`;document.getElementById('ptb').appendChild(tr);
+}
+function anP2(){
+  if(pairData.length<3)return;
+  let retro=false;for(let i=1;i<pairData.length;i++)if(pairData[i].x<pairData[i-1].x-10){retro=true;break;}
+  const bk={};pairData.forEach(p=>{const k=Math.floor(p.x/20);if(!bk[k])bk[k]=[];bk[k].push(p.y);});
+  const multi=Object.values(bk).some(a=>a.length>1&&Math.max(...a)-Math.min(...a)>15);
+  const r1=document.getElementById('rc1'),r2=document.getElementById('rc2');
+  if(!multi&&!retro){r1.className='chip s';r1.querySelector('.ic').textContent='✓';r2.className='chip s';r2.querySelector('.ic').textContent='✓';setV('v2','ok','Para cada x hay un único y. Comportamiento de función.');}
+  else if(multi){r1.className='chip v';r1.querySelector('.ic').textContent='✗';r2.className='chip s';r2.querySelector('.ic').textContent='✓';setV('v2','fail','Múltiples y para el mismo x — viola unicidad.');document.getElementById('mvn').textContent='Múltiples y detectados.';}
+  else{r1.className='chip s';r1.querySelector('.ic').textContent='✓';r2.className='chip v';r2.querySelector('.ic').textContent='✗';setV('v2','warn','El trazo retrocede en x.');}
+}
+
+// ══════════════════════════════════════════════════
+//  FASE 3: ANÁLISIS
+// ══════════════════════════════════════════════════
+function startAn(){if(!PATHS['c3'].some(s=>s.length>0)){setV('v3','warn','Primero dibuja un trazo.');return;}anMode=true;CV['c3'].style.cursor='col-resize';document.getElementById('anBtn').textContent='Arrastra ←→';document.getElementById('saveBtn').style.display='';setV('v3','warn','Mueve el cursor sobre el lienzo.');chkDrawn();}
+function svX(e){vX=gp(e,CV['c3']).x;drawAn();}
+function mvX(e){if(!anMode)return;vX=gp(e,CV['c3']).x;drawAn();}
+function drawAn(){
+  if(vX===null)return;redrawP('c3');
+  const el=CV['c3'],ctx=CTX['c3'],dpr=window.devicePixelRatio||1,h=el.height/dpr;
+  ctx.save();ctx.strokeStyle='#c0392b';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(vX,0);ctx.lineTo(vX,h);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+  const its=[];PATHS['c3'].forEach(seg=>{for(let i=1;i<seg.length;i++){const p0=seg[i-1],p1=seg[i];if((p0.x<=vX&&p1.x>=vX)||(p0.x>=vX&&p1.x<=vX)){const t2=(p1.x-p0.x)===0?0:(vX-p0.x)/(p1.x-p0.x);its.push(p0.y+t2*(p1.y-p0.y));}}});
+  its.forEach(iy=>{ctx.beginPath();ctx.arc(vX,iy,5,0,Math.PI*2);ctx.fillStyle='#c0392b';ctx.fill();});
+  const c1=document.getElementById('cr1'),i1=document.getElementById('ic1');
+  if(its.length===0){c1.className='chip';i1.textContent='—';setV('v3','','No corta aquí.');}
+  else if(its.length===1){c1.className='chip s';i1.textContent='✓';setV('v3','ok',`x≈${Math.round(vX)}: 1 intersección — cumple. Sigue explorando.`);}
+  else{c1.className='chip v';i1.textContent='✗';setV('v3','fail',`x≈${Math.round(vX)}: ${its.length} intersecciones → NO es función aquí.`);}
+  updCrit();
+}
+function chkDrawn(){if(PATHS['c3'].some(s=>s.length>0)){document.getElementById('cr0').className='chip s';document.getElementById('ic0').textContent='✓';}updCrit();}
+function chkRetro(){let r=false;PATHS['c3'].forEach(seg=>{for(let i=1;i<seg.length;i++)if(seg[i].x<seg[i-1].x-8)r=true;});const c=document.getElementById('cr2'),ic=document.getElementById('ic2');if(!r){c.className='chip s';ic.textContent='✓';}else{c.className='chip v';ic.textContent='✗';}}
+function updCrit(){
+  chkRetro();const sat=document.querySelectorAll('#crit .chip.s').length,vio=document.querySelectorAll('#crit .chip.v').length;
+  const pct=Math.round((sat/4)*100);document.getElementById('pct').textContent=pct+'%';document.getElementById('pb').style.width=pct+'%';
+  const c3=document.getElementById('cr3'),i3=document.getElementById('ic3'),t3=document.getElementById('cr3t');
+  if(sat>=3&&vio===0){c3.className='chip s';i3.textContent='✓';t3.innerHTML='<strong>¡Es función!</strong>';}
+  else if(vio>0){c3.className='chip v';i3.textContent='✗';t3.innerHTML='<strong>No es función</strong>';}
+  else{c3.className='chip';i3.textContent='○';t3.textContent='Veredicto pendiente';}
+}
+function resetAn(){anMode=false;vX=null;CV['c3'].style.cursor='crosshair';document.getElementById('anBtn').textContent='Analizar trazo';document.getElementById('saveBtn').style.display='none';['cr0','cr1','cr2','cr3'].forEach(id=>document.getElementById(id).className='chip');['ic0','ic1','ic2','ic3'].forEach(id=>document.getElementById(id).textContent='○');document.getElementById('cr3t').textContent='Veredicto pendiente';document.getElementById('pct').textContent='0%';document.getElementById('pb').style.width='0%';setV('v3','','Dibuja y pulsa «Analizar trazo».');}
+
+// ══════════════════════════════════════════════════
+//  GALLERY
+// ══════════════════════════════════════════════════
+function saveGal(){const el=CV['c3'],dataUrl=el.toDataURL();const vio=document.querySelectorAll('#crit .chip.v').length,sat=document.querySelectorAll('#crit .chip.s').length;const isFn=vio===0&&sat>=3;gallery.push({dataUrl,isFn});updGalCnt();renderGal();setV('v3','ok','Guardado.');}
+function updGalCnt(){const fn=gallery.filter(g=>g.isFn).length,nfn=gallery.filter(g=>!g.isFn).length;document.getElementById('cFn').textContent=fn;document.getElementById('cNfn').textContent=nfn;}
+function renderGal(){
+  const fn=gallery.filter(g=>g.isFn).length,nfn=gallery.filter(g=>!g.isFn).length;
+  document.getElementById('gFn').textContent=fn;document.getElementById('gNfn').textContent=nfn;document.getElementById('gTot').textContent=gallery.length;
+  document.getElementById('galStats').style.display=gallery.length?'block':'none';
+  const c=document.getElementById('gal');c.innerHTML='';
+  if(!gallery.length){c.innerHTML='<div style="grid-column:1/-1;color:var(--muted);font-size:.77rem;padding:14px 0">Aún no has guardado trazos.</div>';return;}
+  gallery.forEach(g=>{const card=document.createElement('div');card.className='gc';card.innerHTML=`<img src="${g.dataUrl}" alt="Trazo guardado"><div class="gcl"><span class="bdg ${g.isFn?'fn':'nfn'}"></span><span>${g.isFn?'Función':'No función'}</span></div>`;c.appendChild(card);});
+}
+
+// ══════════════════════════════════════════════════
+//  RETO-JUEGO
+// ══════════════════════════════════════════════════
+const CHALLENGES=[
+  {name:'Melodía ascendente',isFn:true,segs:[
+    {kind:'up',   dur:1.8,color:'#2d6a4f',label:'↗ gliss continuo'},
+    {kind:'disc-up',dur:2.4,color:'#2c5f8a',label:'♩ escala ascendente'},
+  ]},
+  {name:'Arco + saltos',isFn:true,segs:[
+    {kind:'arch', dur:2.0,color:'#d4a017',label:'⌒ arco continuo'},
+    {kind:'jumps',dur:2.2,color:'#7b2d8b',label:'⤴ saltos'},
+  ]},
+  {name:'Descenso + acorde',isFn:false,segs:[
+    {kind:'down', dur:1.6,color:'#2d6a4f',label:'↘ gliss'},
+    {kind:'major',dur:2.2,color:'#c0392b',label:'𝄞 acorde mayor'},
+  ]},
+  {name:'Onda + acorde menor',isFn:false,segs:[
+    {kind:'wave',    dur:1.8,color:'#d4a017',label:'∿ onda'},
+    {kind:'disc-down',dur:1.4,color:'#2c5f8a',label:'♪ escala↓'},
+    {kind:'minor',   dur:1.8,color:'#c0392b',label:'♭ acorde menor'},
+  ]},
+];
+
+// ── Frequency curve helpers (t[0..1] → pitch[0..1])
+function freqCurve(kind){
+  if(kind==='up')      return t=>t;
+  if(kind==='down')    return t=>1-t;
+  if(kind==='arch')    return t=>Math.sin(t*Math.PI);
+  if(kind==='wave')    return t=>0.5+0.45*Math.sin(t*Math.PI*2.5);
+  if(kind==='disc-up'){const n=[0,.14,.28,.43,.57,.71,.86,1];return t=>n[Math.min(7,Math.floor(t*8))];}
+  if(kind==='disc-down'){const n=[1,.86,.71,.57,.43,.28,.14,0];return t=>n[Math.min(7,Math.floor(t*8))];}
+  if(kind==='jumps'){const n=[0.5,0.2,0.85,0.35,0.9,0.1,0.6];return t=>n[Math.min(6,Math.floor(t*7))];}
+  return null; // chord
+}
+
+// playKindAt: schedule a sound kind at a specific AudioContext time
+function playKindAt(kind,dur,startT){
+  const ac=getAC();const t=startT;
+  const master=ac.createGain();
+  master.gain.setValueAtTime(0,t);master.gain.linearRampToValueAtTime(0.25,t+.07);
+  master.gain.setValueAtTime(0.25,t+dur-.1);master.gain.linearRampToValueAtTime(0,t+dur);
+  master.connect(ac.destination);
+  const lo=130,hi=880;
+  if(kind==='up'){const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(lo,t);o.frequency.exponentialRampToValueAtTime(hi,t+dur);o.connect(master);o.start(t);o.stop(t+dur);}
+  else if(kind==='down'){const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(hi,t);o.frequency.exponentialRampToValueAtTime(lo,t+dur);o.connect(master);o.start(t);o.stop(t+dur);}
+  else if(kind==='arch'){const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(lo,t);o.frequency.exponentialRampToValueAtTime(hi,t+dur*.5);o.frequency.exponentialRampToValueAtTime(lo,t+dur);o.connect(master);o.start(t);o.stop(t+dur);}
+  else if(kind==='wave'){const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(lo,t);o.frequency.exponentialRampToValueAtTime(hi,t+dur*.33);o.frequency.exponentialRampToValueAtTime(lo*1.5,t+dur*.66);o.frequency.exponentialRampToValueAtTime(hi*.7,t+dur);o.connect(master);o.start(t);o.stop(t+dur);}
+  else if(kind==='disc-up'){const ns=[261.63,293.66,329.63,349.23,392,440,493.88,523.25];const st=dur/ns.length;ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t+i*st);g.gain.setValueAtTime(0,t+i*st);g.gain.linearRampToValueAtTime(.45,t+i*st+.03);g.gain.linearRampToValueAtTime(0,t+i*st+st*.8);o.connect(g);g.connect(master);o.start(t+i*st);o.stop(t+i*st+st);});}
+  else if(kind==='disc-down'){const ns=[523.25,493.88,440,392,349.23,329.63,293.66,261.63];const st=dur/ns.length;ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t+i*st);g.gain.setValueAtTime(0,t+i*st);g.gain.linearRampToValueAtTime(.45,t+i*st+.03);g.gain.linearRampToValueAtTime(0,t+i*st+st*.8);o.connect(g);g.connect(master);o.start(t+i*st);o.stop(t+i*st+st);});}
+  else if(kind==='jumps'){const ns=[392,261.63,523.25,329.63,587.33,220,440];const st=dur/ns.length;ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,t+i*st);g.gain.setValueAtTime(0,t+i*st);g.gain.linearRampToValueAtTime(.45,t+i*st+.02);g.gain.linearRampToValueAtTime(0,t+i*st+st*.65);o.connect(g);g.connect(master);o.start(t+i*st);o.stop(t+i*st+st);});}
+  else if(kind==='major'){[261.63,329.63,392].forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.06);g.gain.linearRampToValueAtTime(0,t+dur-.08);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur);});}
+  else if(kind==='minor'){[261.63,311.13,392].forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.06);g.gain.linearRampToValueAtTime(0,t+dur-.08);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur);});}
+}
+
+// ══════════════════════════════════════════════════
+//  RETO STATE
+// ══════════════════════════════════════════════════
+let retoLevel=0,retoRound=0,retoScore=0;
+let retoPaths=[],retoDrawing2=false;
+let retoPlayed=false,retoPlaying=false;
+let retoRetries=0;
+// Game (Nivel 2)
+let gameRAF=null;
+let ballY=0.5;         // normalized 0..1
+let mouseY=0.5;
+let gameActive=false;
+let gameLives=3;
+let gameCombo=1;
+let gamePoints=0;
+let gameHits=0,gameMisses=0;
+let gameTrail=[];      // [{x,y}] ball trail
+let gameCurrentTime=0;
+let gameParticles=[];
+
+// ══════════════════════════════════════════════════
+//  LEVEL SWITCH
+// ══════════════════════════════════════════════════
+function setLevel(n){
+  retoLevel=n;
+  document.getElementById('lb0').classList.toggle('active',n===0);
+  document.getElementById('lb1').classList.toggle('active',n===1);
+  document.getElementById('lvl1UI').style.display=n===0?'block':'none';
+  document.getElementById('lvl2UI').style.display=n===1?'block':'none';
+  retoRestart();
+}
+
+function retoRestart(){
+  retoRound=0;retoScore=0;
+  document.getElementById('rScore').textContent='0';
+  document.getElementById('retoEnd').style.display='none';
+  document.getElementById('rPlay').style.display='';
+  document.getElementById('rEval').style.display='none';
+  document.getElementById('rNext').style.display='none';
+  if(gameRAF){cancelAnimationFrame(gameRAF);gameRAF=null;}
+  retoLoadRound();
+}
+
+function retoLoadRound(){
+  const ch=CHALLENGES[retoRound%CHALLENGES.length];
+  retoPaths=[];retoPlayed=false;retoPlaying=false;retoRetries=0;
+  document.getElementById('rRound').textContent=(retoRound+1)+'/'+CHALLENGES.length;
+  document.getElementById('rPlay').disabled=false;
+  document.getElementById('rEval').style.display='none';
+  document.getElementById('rNext').style.display='none';
+  document.getElementById('scoreReveal').style.display='none';
+  document.getElementById('retryInfo').style.display='none';
+
+  if(retoLevel===0){
+    document.getElementById('l1info').querySelector('span').textContent=
+      'Pulsa ▶ Reproducir. Escucha la secuencia, luego dibuja tu trazo.';
+    document.getElementById('rFeedback').textContent=
+      `Reto ${retoRound+1}: "${ch.name}" — Escucha y traza.`;
+    setTimeout(()=>{ clearDrawCanvas('drawCanvas'); },60);
+  } else {
+    document.getElementById('l2round').textContent=(retoRound+1);
+    document.getElementById('l2hint').textContent='Pulsa ▶. Guía la pelota con el ratón para seguir la melodía.';
+    document.getElementById('rFeedback').textContent=
+      `Reto ${retoRound+1}: "${ch.name}" — Guía la pelota siguiendo la frecuencia del sonido.`;
+    gameLives=3;gameCombo=1;gamePoints=0;gameHits=0;gameMisses=0;gameTrail=[];gameParticles=[];
+    updateGameHUD();
+    setTimeout(()=>{ initGameCanvas(); },80);
+  }
+}
+
+// ══════════════════════════════════════════════════
+//  NIVEL 1: ESCUCHA → TRAZA → EVALÚA → [PARTITURA]
+// ══════════════════════════════════════════════════
+function retoPlay(){
+  if(retoPlaying)return;
+  retoPlaying=true;retoPlayed=false;
+  document.getElementById('rPlay').disabled=true;
+  document.getElementById('rEval').style.display='none';
+  document.getElementById('scoreReveal').style.display='none';
+
+  const ch=CHALLENGES[retoRound%CHALLENGES.length];
+  const totalDur=ch.segs.reduce((a,s)=>a+s.dur,0);
+  const ac=getAC();let t=ac.currentTime;
+  ch.segs.forEach(seg=>{playKindAt(seg.kind,seg.dur,t);t+=seg.dur;});
+
+  if(retoLevel===0){
+    // NIVEL 1: animate listen progress on the draw canvas background
+    const t0=ac.currentTime;
+    const endT=t0+totalDur;
+    const dcEl=document.getElementById('drawCanvas');
+    const animListen=()=>{
+      const elapsed=ac.currentTime-t0;
+      const pct=Math.min(1,elapsed/totalDur);
+      clearDrawCanvas('drawCanvas');
+      if(dcEl){
+        const dpr=window.devicePixelRatio||1,ctx=dcEl.getContext('2d');
+        const w=dcEl.width/dpr,h=dcEl.height/dpr;
+        ctx.fillStyle='rgba(212,160,23,.15)';
+        ctx.fillRect(0,0,w*pct,h);
+        ctx.strokeStyle='rgba(212,160,23,.5)';ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(w*pct,0);ctx.lineTo(w*pct,h);ctx.stroke();
+        ctx.fillStyle='rgba(212,160,23,.6)';ctx.font='10px DM Mono';ctx.textAlign='left';
+        ctx.fillText('♪ escuchando…',w*pct+4,16);
+      }
+      if(ac.currentTime<endT) requestAnimationFrame(animListen);
+      else{
+        retoPlaying=false;retoPlayed=true;
+        document.getElementById('rPlay').disabled=false;
+        document.getElementById('rEval').style.display='';
+        clearDrawCanvas('drawCanvas');
+        retoPaths=[];
+        document.getElementById('rFeedback').textContent='✏ Ahora dibuja tu trazo. Cuando termines pulsa «Evaluar».';
+      }
+    };
+    requestAnimationFrame(animListen);
+
+  } else {
+    // NIVEL 2: game mode
+    gameActive=true;gameTrail=[];gameParticles=[];gameMisses=0;gameHits=0;
+    gameCurrentTime=0;
+    const ac2=getAC();const t2=ac2.currentTime;
+    gameLoop(t2,totalDur,ch);
+    setTimeout(()=>{
+      gameActive=false;
+      retoPlaying=false;retoPlayed=true;
+      document.getElementById('rPlay').disabled=false;
+      document.getElementById('rEval').style.display='';
+      document.getElementById('rFeedback').textContent='¡Secuencia terminada! Pulsa «Evaluar» para ver tu puntuación.';
+    },(totalDur+0.4)*1000);
+  }
+}
+
+// ── Nivel 1 evaluation ──
+function retoEval(){
+  const ch=CHALLENGES[retoRound%CHALLENGES.length];
+  const allPts=retoPaths.flat();
+
+  if(retoLevel===0){
+    if(allPts.length<8){
+      document.getElementById('rFeedback').textContent='Dibuja más — necesitas trazar toda la secuencia.';
+      return;
+    }
+    const score=scoreTrace(allPts,ch);
+    const THRESHOLD=0.45; // minimum match ratio
+
+    if(score>=THRESHOLD){
+      document.getElementById('scoreReveal').style.display='block';
+      drawScoreSheet(ch,1);
+      const pts=Math.round(score*25);
+      retoScore+=pts;
+      document.getElementById('rScore').textContent=retoScore;
+      document.getElementById('rEval').style.display='none';
+      document.getElementById('rNext').style.display='';
+      document.getElementById('retryInfo').style.display='none';
+      const frag=ch.isFn?'que SÍ es función':'que NO es función (acorde = múltiples y simultáneos)';
+      document.getElementById('rFeedback').innerHTML=
+        `✓ <strong>+${pts} pts.</strong> Tu trazo se aproxima a la secuencia. Esta melodía es una secuencia ${frag}. Compara tu trazo con la partitura.`;
+      overlayMatchOnCanvas(allPts,ch,'ok');
+    } else {
+      retoRetries++;
+      document.getElementById('retryInfo').style.display='block';
+      document.getElementById('retryCount').textContent=retoRetries+1;
+      document.getElementById('scoreReveal').style.display='none';
+      document.getElementById('rFeedback').innerHTML=
+        `✗ Tu trazo no se aproxima suficientemente a la secuencia. Pulsa ▶ para escuchar de nuevo e inténtalo otra vez.`;
+      overlayMatchOnCanvas(allPts,ch,'fail');
+      setTimeout(()=>{
+        retoPaths=[];clearDrawCanvas('drawCanvas');
+        document.getElementById('rPlay').disabled=false;
+        document.getElementById('rEval').style.display='none';
+      },1800);
+    }
+  } else {
+    const acc=gameHits+gameMisses>0?Math.round(gameHits/(gameHits+gameMisses)*100):0;
+    const pts=Math.round((acc/100)*25);
+    retoScore+=pts;
+    document.getElementById('rScore').textContent=retoScore;
+    document.getElementById('rEval').style.display='none';
+    document.getElementById('rNext').style.display='';
+    document.getElementById('rFeedback').innerHTML=
+      `Precisión: <strong>${acc}%</strong> · +${pts} pts. ${acc>=70?'¡Bien hecho!':'Practica siguiendo la curva de frecuencia.'}`;
+  }
+}
+
+// ── Score a trace against challenge expected shape ──
+function scoreTrace(pts, ch){
+  if(pts.length<4) return 0;
+  const el=document.getElementById('drawCanvas');
+  if(!el) return 0;
+  const dpr=window.devicePixelRatio||1,w=el.width/dpr,h=el.height/dpr;
+  const ox=30,oy=h-24,drawW=w-ox-15,drawH=oy-14;
+  const totalDur=ch.segs.reduce((a,s)=>a+s.dur,0);
+
+  let matches=0,total=0;
+  const TOLERANCE=drawH*0.18;
+
+  pts.forEach(p=>{
+    const xNorm=(p.x-ox)/drawW;
+    if(xNorm<0||xNorm>1) return;
+    const tSec=xNorm*totalDur;
+    let cum=0,expectedPitch=null;
+    for(const seg of ch.segs){
+      if(tSec<=cum+seg.dur){
+        const fc=freqCurve(seg.kind);
+        if(fc){
+          const lt=(tSec-cum)/seg.dur;
+          expectedPitch=fc(lt);
+        } else {
+          expectedPitch=0.5;
+        }
+        break;
+      }
+      cum+=seg.dur;
+    }
+    if(expectedPitch===null) return;
+    const expectedY=oy-expectedPitch*drawH;
+    const diff=Math.abs(p.y-expectedY);
+    total++;
+    if(diff<=TOLERANCE) matches++;
+  });
+  return total>0?matches/total:0;
+}
+
+// ── Overlay result on draw canvas ──
+function overlayMatchOnCanvas(pts,ch,result){
+  const el=document.getElementById('drawCanvas');if(!el)return;
+  const dpr=window.devicePixelRatio||1,ctx=el.getContext('2d');
+  const w=el.width/dpr,h=el.height/dpr;
+  ctx.fillStyle=result==='ok'?'rgba(45,106,79,.1)':'rgba(192,57,43,.1)';
+  ctx.fillRect(0,0,w,h);
+  drawExpectedCurve(ctx,ch,w,h,0.25);
+}
+
+function drawExpectedCurve(ctx,ch,w,h,alpha=0.5){
+  const ox=30,oy=h-24,drawW=w-ox-15,drawH=oy-14;
+  const totalDur=ch.segs.reduce((a,s)=>a+s.dur,0);
+  let cum=0;
+  ctx.save();ctx.globalAlpha=alpha;
+  ch.segs.forEach(seg=>{
+    const sx=ox+(cum/totalDur)*drawW;
+    const segW=(seg.dur/totalDur)*drawW;
+    const fc=freqCurve(seg.kind);
+    ctx.strokeStyle=seg.color;ctx.lineWidth=2;ctx.lineCap='round';ctx.setLineDash([4,4]);
+    if(fc){
+      ctx.beginPath();
+      const steps=Math.max(20,Math.round(segW));
+      for(let i=0;i<=steps;i++){
+        const t=i/steps;
+        const x=sx+t*segW,y=oy-fc(t)*drawH;
+        i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    } else {
+      const cf=seg.kind==='major'?[0.25,0.5,0.75]:[0.22,0.47,0.75];
+      cf.forEach(f=>{
+        ctx.beginPath();ctx.moveTo(sx,oy-f*drawH);ctx.lineTo(sx+segW,oy-f*drawH);ctx.stroke();
+      });
+    }
+    ctx.setLineDash([]);
+    cum+=seg.dur;
+  });
+  ctx.restore();
+}
+
+function retoNext(){
+  retoRound++;
+  if(retoRound>=CHALLENGES.length){
+    document.getElementById('retoEnd').style.display='block';
+    document.getElementById('rPlay').style.display='none';
+    document.getElementById('rEval').style.display='none';
+    document.getElementById('rNext').style.display='none';
+    document.getElementById('finalScore').textContent=retoScore;
+    const pct=retoScore/(CHALLENGES.length*25);
+    document.getElementById('finalMsg').textContent=
+      pct>=.88?'¡Excelente! Dominas la representación gráfica de secuencias sonoras.':
+      pct>=.6?'Bien — sigue practicando los acordes.':'Vuelve a la Fase 3 y practica el criterio de función.';
+    return;
+  }
+  retoLoadRound();
+}
+
+function retoClear(){
+  retoPaths=[];
+  refreshDrawCanvas();
+}
+
+// ══════════════════════════════════════════════════
+//  NIVEL 2: JUEGO — PELOTA EN EJE TIEMPO×FRECUENCIA
+// ══════════════════════════════════════════════════
+let gameCanvas=null,gameCtx=null;
+let gameWidth=0,gameHeight=0;
+let gameChallenge=null;
+let gameTotalDur=0;
+let gameMissStreak=0;
+
+function initGameCanvas(){
+  gameCanvas=document.getElementById('gameCanvas');if(!gameCanvas)return;
+  const r=gameCanvas.getBoundingClientRect();
+  const dpr=window.devicePixelRatio||1;
+  gameWidth=r.width||500;gameHeight=300;
+  gameCanvas.width=gameWidth*dpr;gameCanvas.height=gameHeight*dpr;
+  gameCtx=gameCanvas.getContext('2d');gameCtx.scale(dpr,dpr);
+
+  gameCanvas.onmousemove=e=>{
+    const rect=gameCanvas.getBoundingClientRect();
+    mouseY=(e.clientY-rect.top)/gameHeight;
+  };
+  gameCanvas.ontouchmove=e=>{
+    e.preventDefault();
+    const rect=gameCanvas.getBoundingClientRect();
+    mouseY=(e.touches[0].clientY-rect.top)/gameHeight;
+  };
+
+  drawGameIdle();
+}
+
+function drawGameIdle(){
+  if(!gameCtx) return;
+  const w=gameWidth,h=gameHeight;
+  gameCtx.fillStyle='#060b12';gameCtx.fillRect(0,0,w,h);
+  drawGameAxes(gameCtx,w,h);
+  gameCtx.fillStyle='rgba(255,255,255,.3)';gameCtx.font='13px DM Mono,monospace';
+  gameCtx.textAlign='center';gameCtx.fillText('Pulsa ▶ Reproducir para comenzar',w/2,h/2);
+}
+
+function drawGameAxes(ctx,w,h){
+  const PAD={l:44,r:12,t:14,b:36};
+  ctx.strokeStyle='rgba(255,255,255,.04)';ctx.lineWidth=1;
+  for(let x=PAD.l;x<w-PAD.r;x+=40){ctx.beginPath();ctx.moveTo(x,PAD.t);ctx.lineTo(x,h-PAD.b);ctx.stroke();}
+  for(let y=PAD.t;y<h-PAD.b;y+=30){ctx.beginPath();ctx.moveTo(PAD.l,y);ctx.lineTo(w-PAD.r,y);ctx.stroke();}
+  ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(PAD.l,h-PAD.b);ctx.lineTo(w-PAD.r,h-PAD.b);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(w-PAD.r-8,h-PAD.b-4);ctx.lineTo(w-PAD.r,h-PAD.b);ctx.lineTo(w-PAD.r-8,h-PAD.b+4);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(PAD.l,h-PAD.b);ctx.lineTo(PAD.l,PAD.t);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(PAD.l-4,PAD.t+8);ctx.lineTo(PAD.l,PAD.t);ctx.lineTo(PAD.l+4,PAD.t+8);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.3)';ctx.font='italic 9px Fraunces,serif';
+  ctx.textAlign='right';ctx.fillText('frecuencia (y)',PAD.l-2,PAD.t+8);
+  ctx.textAlign='right';ctx.fillText('tiempo (x)',w-PAD.r-2,h-PAD.b+12);
+  ctx.font='8px DM Mono,monospace';
+  ctx.textAlign='right';ctx.fillStyle='rgba(255,255,255,.2)';
+  ctx.fillText('AGUDO',PAD.l-2,PAD.t+14);
+  ctx.fillText('GRAVE',PAD.l-2,h-PAD.b-4);
+}
+
+function gameLoop(audioStart,totalDur,ch){
+  if(gameRAF){cancelAnimationFrame(gameRAF);gameRAF=null;}
+  gameChallenge=ch;gameTotalDur=totalDur;gameMissStreak=0;
+  ballY=0.5;mouseY=0.5;gameTrail=[];gameParticles=[];
+
+  const PAD={l:44,r:12,t:14,b:36};
+  const PLAY_W=gameWidth-PAD.l-PAD.r;
+  const PLAY_H=gameHeight-PAD.t-PAD.b;
+  const BALL_R=10;
+  const TOL=0.14;
+  const ac=getAC();
+
+  function frame(){
+    const elapsed=ac.currentTime-audioStart;
+    const progress=Math.min(1,elapsed/totalDur);
+    gameCurrentTime=elapsed;
+
+    const w=gameWidth,h=gameHeight;
+    gameCtx.fillStyle='#060b12';gameCtx.fillRect(0,0,w,h);
+
+    if(elapsed>0){
+      const doneX=PAD.l+progress*PLAY_W;
+      gameCtx.fillStyle='rgba(255,255,255,.03)';
+      gameCtx.fillRect(PAD.l,PAD.t,doneX-PAD.l,PLAY_H);
+    }
+
+    const totalDurSeg=ch.segs.reduce((a,s)=>a+s.dur,0);
+    let cumDur=0;
+    ch.segs.forEach(seg=>{
+      const xStart=PAD.l+(cumDur/totalDurSeg)*PLAY_W;
+      const xEnd=PAD.l+((cumDur+seg.dur)/totalDurSeg)*PLAY_W;
+      const segW=xEnd-xStart;
+      const fc=freqCurve(seg.kind);
+
+      if(fc){
+        const steps=Math.max(8,Math.round(segW/3));
+        gameCtx.beginPath();
+        for(let i=0;i<=steps;i++){
+          const t=i/steps;
+          const pitch=fc(t);
+          const bx=xStart+t*segW;
+          const by=PAD.t+(1-(pitch+TOL))*PLAY_H;
+          i===0?gameCtx.moveTo(bx,by):gameCtx.lineTo(bx,by);
+        }
+        for(let i=steps;i>=0;i--){
+          const t=i/steps;
+          const pitch=fc(t);
+          const bx=xStart+t*segW;
+          const by=PAD.t+(1-(pitch-TOL))*PLAY_H;
+          gameCtx.lineTo(bx,by);
+        }
+        gameCtx.closePath();
+        gameCtx.fillStyle=seg.color+'22';gameCtx.fill();
+        gameCtx.beginPath();
+        for(let i=0;i<=steps;i++){
+          const t=i/steps;const pitch=fc(t);
+          const bx=xStart+t*segW,by=PAD.t+(1-pitch)*PLAY_H;
+          i===0?gameCtx.moveTo(bx,by):gameCtx.lineTo(bx,by);
+        }
+        gameCtx.strokeStyle=seg.color+'88';gameCtx.lineWidth=1.5;gameCtx.setLineDash([4,3]);gameCtx.stroke();gameCtx.setLineDash([]);
+        if(progress<(cumDur+seg.dur)/totalDurSeg){
+          gameCtx.fillStyle=seg.color;gameCtx.font='8px DM Mono,monospace';gameCtx.textAlign='left';
+          const midY=PAD.t+(1-fc(0.5))*PLAY_H;
+          gameCtx.fillText(seg.label,xStart+3,midY-8);
+        }
+      } else {
+        const chordPitches=seg.kind==='major'?[0.25,0.5,0.75]:[0.22,0.47,0.75];
+        chordPitches.forEach((cp,ci)=>{
+          const by1=PAD.t+(1-(cp+TOL*0.7))*PLAY_H;
+          const by2=PAD.t+(1-(cp-TOL*0.7))*PLAY_H;
+          gameCtx.fillStyle=ci===0?'#c0392b33':'#e0555533';
+          gameCtx.fillRect(xStart,by1,segW,by2-by1);
+          gameCtx.strokeStyle=ci===0?'#c0392b88':'#e0555588';
+          gameCtx.lineWidth=1.5;gameCtx.setLineDash([3,3]);
+          gameCtx.beginPath();
+          gameCtx.moveTo(xStart,PAD.t+(1-cp)*PLAY_H);
+          gameCtx.lineTo(xEnd,PAD.t+(1-cp)*PLAY_H);
+          gameCtx.stroke();gameCtx.setLineDash([]);
+        });
+        gameCtx.fillStyle='rgba(192,57,43,.7)';gameCtx.font='bold 9px DM Mono,monospace';gameCtx.textAlign='center';
+        gameCtx.fillText('≠ función',xStart+segW/2,PAD.t+8);
+      }
+      cumDur+=seg.dur;
+    });
+
+    ballY+=(mouseY-ballY)*0.25;
+    ballY=Math.max(0.02,Math.min(0.98,ballY));
+
+    const ballX=PAD.l+progress*PLAY_W;
+    const ballScreenY=PAD.t+(ballY)*PLAY_H;
+
+    gameTrail.push({x:ballX,y:ballScreenY});
+    if(gameTrail.length>35) gameTrail.shift();
+    for(let i=1;i<gameTrail.length;i++){
+      const alpha=(i/gameTrail.length)*0.4;
+      const r=BALL_R*(i/gameTrail.length)*0.7;
+      gameCtx.beginPath();gameCtx.arc(gameTrail[i].x,gameTrail[i].y,r,0,Math.PI*2);
+      gameCtx.fillStyle=`rgba(212,160,23,${alpha})`;gameCtx.fill();
+    }
+
+    if(elapsed>0&&elapsed<totalDur){
+      const tNorm=progress;
+      let cumD=0,inBand=false,isChord=false;
+      for(const seg of ch.segs){
+        const segStart=cumD/totalDurSeg,segEnd=(cumD+seg.dur)/totalDurSeg;
+        if(tNorm>=segStart&&tNorm<segEnd){
+          const localT=(tNorm-segStart)/(segEnd-segStart);
+          const fc=freqCurve(seg.kind);
+          if(fc){
+            const expectedPitch=fc(localT);
+            const currentPitch=1-ballY;
+            if(Math.abs(currentPitch-expectedPitch)<TOL){
+              inBand=true;
+              if(Math.random()<0.15) spawnParticle(ballX,ballScreenY,seg.color);
+            }
+          } else {
+            isChord=true;
+          }
+          break;
+        }
+        cumD+=seg.dur;
+      }
+
+      if(inBand){
+        gameHits++;gameMissStreak=0;
+        if(gameHits%8===0&&gameCombo<4) gameCombo=Math.min(4,gameCombo+1);
+        gamePoints+=gameCombo;
+      } else if(!isChord){
+        gameMisses++;gameMissStreak++;
+        gameCombo=1;
+        if(gameMissStreak>=12){gameLives--;gameMissStreak=0;if(gameLives<0)gameLives=0;}
+        gameCtx.fillStyle='rgba(192,57,43,.06)';gameCtx.fillRect(0,0,gameWidth,gameHeight);
+      }
+      if(isChord&&Math.random()<0.02){
+        gameCtx.fillStyle='rgba(192,57,43,.8)';gameCtx.font='bold 10px DM Mono,monospace';
+        gameCtx.textAlign='center';
+        gameCtx.fillText('¿A qué banda vas? → ¡No es función!',gameWidth/2,PAD.t+24);
+      }
+    }
+
+    gameParticles=gameParticles.filter(p=>{
+      p.life-=0.03;p.x+=p.vx;p.y+=p.vy;p.vy+=0.1;
+      if(p.life<=0) return false;
+      gameCtx.beginPath();gameCtx.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);
+      gameCtx.fillStyle=p.color+Math.round(p.life*255).toString(16).padStart(2,'0');
+      gameCtx.fill();
+      return true;
+    });
+
+    const grd=gameCtx.createRadialGradient(ballX,ballScreenY,0,ballX,ballScreenY,BALL_R*2);
+    grd.addColorStop(0,'rgba(212,160,23,.3)');grd.addColorStop(1,'rgba(212,160,23,0)');
+    gameCtx.fillStyle=grd;gameCtx.fillRect(ballX-BALL_R*2,ballScreenY-BALL_R*2,BALL_R*4,BALL_R*4);
+    const ballGrd=gameCtx.createRadialGradient(ballX-2,ballScreenY-2,1,ballX,ballScreenY,BALL_R);
+    ballGrd.addColorStop(0,'#fff8e0');ballGrd.addColorStop(0.4,'#f0c030');ballGrd.addColorStop(1,'#d4a017');
+    gameCtx.beginPath();gameCtx.arc(ballX,ballScreenY,BALL_R,0,Math.PI*2);
+    gameCtx.fillStyle=ballGrd;gameCtx.fill();
+    gameCtx.strokeStyle='rgba(255,255,255,.4)';gameCtx.lineWidth=1;gameCtx.stroke();
+
+    drawGameAxes(gameCtx,gameWidth,gameHeight);
+    const barY=gameHeight-8;
+    gameCtx.fillStyle='rgba(255,255,255,.08)';gameCtx.fillRect(PAD.l,barY,PLAY_W,4);
+    gameCtx.fillStyle='rgba(212,160,23,.7)';gameCtx.fillRect(PAD.l,barY,progress*PLAY_W,4);
+
+    updateGameHUD();
+
+    if(gameActive&&elapsed<totalDur+0.2){
+      gameRAF=requestAnimationFrame(frame);
+    } else {
+      gameActive=false;
+      const acc=gameHits+gameMisses>0?Math.round(gameHits/(gameHits+gameMisses)*100):0;
+      document.getElementById('accuracyDisplay').textContent=acc+'%';
+    }
+  }
+  gameActive=true;
+  gameRAF=requestAnimationFrame(frame);
+}
+
+function spawnParticle(x,y,color){
+  for(let i=0;i<4;i++){
+    const angle=Math.random()*Math.PI*2;
+    const speed=1+Math.random()*2;
+    gameParticles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-1,r:3+Math.random()*3,color:color||'#f0c030',life:1});
+  }
+}
+
+function updateGameHUD(){
+  const hearts=['','♥','♥♥','♥♥♥'][Math.max(0,Math.min(3,gameLives))];
+  document.getElementById('livesDisplay').textContent=hearts||'☆';
+  document.getElementById('comboDisplay').textContent='×'+gameCombo;
+  const acc=gameHits+gameMisses>0?Math.round(gameHits/(gameHits+gameMisses)*100):0;
+  if(gameHits+gameMisses>0) document.getElementById('accuracyDisplay').textContent=acc+'%';
+}
+
+// ══════════════════════════════════════════════════
+//  SCORE SHEET (Nivel 1 reveal)
+// ══════════════════════════════════════════════════
+function drawScoreSheet(ch, progressFrac){
+  const el=document.getElementById('scoreSheet');if(!el)return;
+  const r=el.getBoundingClientRect();if(r.width<10)return;
+  const dpr=window.devicePixelRatio||1,w=r.width,h=110;
+  el.width=w*dpr;el.height=h*dpr;
+  const ctx=el.getContext('2d');ctx.scale(dpr,dpr);
+  const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#0d1520');bg.addColorStop(1,'#060b12');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='rgba(255,255,255,.04)';ctx.lineWidth=1;
+  for(let x=0;x<w;x+=30){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+  for(let y=0;y<h;y+=20){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+  const ox=36,oy=h-16,drawW=w-ox-12,aDrawH=oy-20;
+  ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(w-8,oy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(w-12,oy-4);ctx.lineTo(w-7,oy);ctx.lineTo(w-12,oy+4);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox,10);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ox-4,14);ctx.lineTo(ox,9);ctx.lineTo(ox+4,14);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.3)';ctx.font='italic 9px Fraunces,serif';
+  ctx.textAlign='left';ctx.fillText('y (frecuencia)',ox+3,9);
+  ctx.textAlign='right';ctx.fillText('x (tiempo)',w-6,oy+12);
+  const totalDur=ch.segs.reduce((a,s)=>a+s.dur,0);let cumT=0;
+  ch.segs.forEach((seg,si)=>{
+    const sx=ox+(cumT/totalDur)*drawW,segW=(seg.dur/totalDur)*drawW;
+    const kind=seg.kind;
+    ctx.strokeStyle=seg.color;ctx.lineWidth=2.5;ctx.lineCap='round';ctx.lineJoin='round';
+    if(kind==='up'){ctx.beginPath();ctx.moveTo(sx,oy-4);ctx.lineTo(sx+segW,oy-4-aDrawH*.88);ctx.stroke();}
+    else if(kind==='down'){ctx.beginPath();ctx.moveTo(sx,oy-4-aDrawH*.88);ctx.lineTo(sx+segW,oy-4);ctx.stroke();}
+    else if(kind==='arch'){ctx.beginPath();for(let i=0;i<=20;i++){const t=i/20,y=oy-4-Math.sin(t*Math.PI)*aDrawH*.88;i===0?ctx.moveTo(sx+t*segW,y):ctx.lineTo(sx+t*segW,y);}ctx.stroke();}
+    else if(kind==='wave'){ctx.beginPath();for(let i=0;i<=30;i++){const t=i/30,y=oy-4-aDrawH*.4-Math.sin(t*Math.PI*2.5)*aDrawH*.38;i===0?ctx.moveTo(sx+t*segW,y):ctx.lineTo(sx+t*segW,y);}ctx.stroke();}
+    else if(kind==='disc-up'||kind==='disc-down'||kind==='jumps'){
+      const np=kind==='disc-up'?[0.05,.2,.35,.5,.65,.78,.88,1]:kind==='disc-down'?[1,.85,.7,.55,.4,.28,.15,.05]:[.5,.15,.9,.35,.95,.08,.6];
+      const n=np.length,nw=segW/n*.55,sw=segW/n;
+      np.forEach((pitch,i)=>{const nx=sx+i*sw+sw*.1,ny=oy-4-pitch*aDrawH*.88;ctx.beginPath();ctx.moveTo(nx,ny);ctx.lineTo(nx+nw,ny);ctx.stroke();ctx.beginPath();ctx.arc(nx,ny,2,0,Math.PI*2);ctx.fillStyle=seg.color;ctx.fill();});
+    } else {
+      const cf=kind==='major'?[0.25,.5,.75]:[.22,.46,.72];
+      cf.forEach(f=>{ctx.beginPath();ctx.moveTo(sx+3,oy-4-f*aDrawH*.88);ctx.lineTo(sx+segW-3,oy-4-f*aDrawH*.88);ctx.stroke();});
+      ctx.strokeStyle='rgba(192,57,43,.55)';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(sx+2,oy-4-cf[0]*aDrawH*.88);ctx.lineTo(sx+2,oy-4-cf[cf.length-1]*aDrawH*.88);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(sx+2,oy-4-cf[0]*aDrawH*.88);ctx.lineTo(sx+6,oy-4-cf[0]*aDrawH*.88);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(sx+2,oy-4-cf[cf.length-1]*aDrawH*.88);ctx.lineTo(sx+6,oy-4-cf[cf.length-1]*aDrawH*.88);ctx.stroke();
+      ctx.fillStyle='rgba(192,57,43,.75)';ctx.font='bold 9px DM Mono';ctx.textAlign='center';ctx.fillText('≠fn',sx+segW*.5,oy-4-aDrawH*.92);
+    }
+    ctx.fillStyle=seg.color;ctx.font='8px DM Mono';ctx.textAlign='center';ctx.globalAlpha=.65;ctx.fillText(seg.label,sx+segW*.5,h-4);ctx.globalAlpha=1;
+    if(si>0){ctx.strokeStyle='rgba(212,160,23,.3)';ctx.lineWidth=1;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(sx,8);ctx.lineTo(sx,oy);ctx.stroke();ctx.setLineDash([]);}
+    cumT+=seg.dur;
+  });
+}
+
+// ══════════════════════════════════════════════════
+//  DRAW CANVAS helpers (Nivel 1 user trace)
+// ══════════════════════════════════════════════════
+function clearDrawCanvas(id){
+  retoPaths=[];
+  const el=document.getElementById(id);if(!el)return;
+  const r=el.getBoundingClientRect();if(r.width<10)return;
+  const dpr=window.devicePixelRatio||1,hpx=parseInt(el.style.height)||220;
+  el.width=r.width*dpr;el.height=hpx*dpr;
+  const ctx=el.getContext('2d');ctx.scale(dpr,dpr);
+  drawDrawCanvas(id,ctx,el.width/dpr,el.height/dpr);
+}
+function drawDrawCanvas(id,ctx,w,h){
+  ctx.fillStyle='#0d1117';ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;
+  for(let x=0;x<w;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+  for(let y=0;y<h;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+  const ox=30,oy=h-24;
+  ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(w-8,oy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(w-12,oy-4);ctx.lineTo(w-7,oy);ctx.lineTo(w-12,oy+4);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox,8);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ox-4,12);ctx.lineTo(ox,7);ctx.lineTo(ox+4,12);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.25)';ctx.font='italic 9px Fraunces,serif';
+  ctx.textAlign='left';ctx.fillText('y (frecuencia)',ox+3,12);
+  ctx.textAlign='right';ctx.fillText('x (tiempo)',w-6,oy+14);
+  const ch=CHALLENGES[retoRound%CHALLENGES.length];
+  const totalDur=ch.segs.reduce((a,s)=>a+s.dur,0);
+  const drawW=w-ox-15;let cum=0;
+  ch.segs.forEach((seg,i)=>{
+    cum+=seg.dur;if(i===ch.segs.length-1)return;
+    const lx=ox+(cum/totalDur)*drawW;
+    ctx.strokeStyle='rgba(212,160,23,.2)';ctx.lineWidth=1;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(lx,0);ctx.lineTo(lx,h);ctx.stroke();ctx.setLineDash([]);
+  });
+  retoPaths.forEach(seg=>{
+    if(seg.length<2)return;ctx.beginPath();ctx.moveTo(seg[0].x,seg[0].y);
+    for(let i=1;i<seg.length;i++)ctx.lineTo(seg[i].x,seg[i].y);
+    ctx.strokeStyle='#f0c030';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
+  });
+}
+function refreshDrawCanvas(){
+  const id='drawCanvas';
+  const el=document.getElementById(id);if(!el)return;
+  const dpr=window.devicePixelRatio||1,ctx=el.getContext('2d');
+  drawDrawCanvas(id,ctx,el.width/dpr,el.height/dpr);
+}
+function initDrawCanvas(id){
+  const el=document.getElementById(id);if(!el)return;
+  el.addEventListener('mousedown',e=>{retoDrawing2=true;retoPaths.push([]);const p=gp(e,el);retoPaths[retoPaths.length-1].push(p);});
+  el.addEventListener('mousemove',e=>{if(!retoDrawing2)return;const p=gp(e,el);retoPaths[retoPaths.length-1].push(p);refreshDrawCanvas();});
+  el.addEventListener('mouseup',()=>retoDrawing2=false);
+  el.addEventListener('mouseleave',()=>retoDrawing2=false);
+  el.addEventListener('touchstart',e=>{e.preventDefault();retoDrawing2=true;retoPaths.push([]);const p=gp(e.touches[0],el);retoPaths[retoPaths.length-1].push(p);},{passive:false});
+  el.addEventListener('touchmove',e=>{e.preventDefault();if(!retoDrawing2)return;const p=gp(e.touches[0],el);retoPaths[retoPaths.length-1].push(p);refreshDrawCanvas();},{passive:false});
+  el.addEventListener('touchend',()=>retoDrawing2=false);
+}
+
+// ══════════════════════════════════════════════════
+//  RESIZE
+// ══════════════════════════════════════════════════
+function retoResizeAll(){
+  const ch=CHALLENGES[retoRound%CHALLENGES.length];
+  if(retoLevel===0){
+    clearDrawCanvas('drawCanvas');
+    if(document.getElementById('scoreReveal').style.display!=='none') drawScoreSheet(ch,1);
+  } else {
+    initGameCanvas();
+  }
+}
+
+// ══════════════════════════════════════════════════
+//  CIERRE
+// ══════════════════════════════════════════════════
+function buildCierre(){
+  const fn=gallery.filter(g=>g.isFn).length,nfn=gallery.filter(g=>!g.isFn).length;
+  document.getElementById('cierreSummary').innerHTML=`<strong>Fase 1:</strong> Exploraste sonidos continuos, discretos y acordes.<br>
+  <strong>Fase 2:</strong> Registraste pares (x,y) y analizaste el criterio de unicidad.<br>
+  <strong>Fase 3:</strong> Aplicaste la prueba de la recta vertical y guardaste ${fn+nfn} trazos (${fn} fn, ${nfn} no fn).<br>
+  <strong>Reto-Juego:</strong> Nivel ${retoLevel+1}, ${retoRound} rondas, <strong>${retoScore} puntos</strong>.`;
+}
+
+// ══════════════════════════════════════════════════
+//  UTIL
+// ══════════════════════════════════════════════════
+function setV(id,type,html){const el=document.getElementById(id);if(!el)return;el.className='verd'+(type?' '+type:'');if(html!==undefined)el.innerHTML=html;}
+
+// ══════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  buildSoundGrid();
+  setTimeout(()=>{
+    resizeAll();
+    initDrawCanvas('drawCanvas');
+    retoLoadRound();
+  },250);
+});
+</script>
+</body>
+</html>
