@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lconde02-arte.github.io/sitemap.xml
