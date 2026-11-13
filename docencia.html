@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docencia | Luis A. Conde Solano</title>
+<meta name="description" content="Docencia en los tres niveles del sistema educativo: aula de primaria y secundaria, universidad y formación de profesorado. Matemáticas y su Didáctica en el Grado de Maestro de la Universidad Complutense de Madrid.">
+<meta name="author" content="Luis Alexander Conde Solano">
+<meta property="og:title" content="Docencia | Luis A. Conde Solano">
+<meta property="og:description" content="Docencia en los tres niveles del sistema educativo: aula de primaria y secundaria, universidad y formación de profesorado. Matemáticas y su Didáctica en el Grado de Maestro de la Universidad Complutense de Madrid.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* ── Tokens ────────────────────────────────────────────────
+   Tinta índigo · papel cálido · un solo acento en latón.      */
+:root{
+  --paper:#FBFAF6; --paper-2:#F3F1E9; --paper-3:#E9E6DB;
+  --ink:#141F33;   --ink-2:#4C5871;   --ink-3:#6D7688;
+  --rule:#E0DBCD;  --rule-2:#C7C1AF;
+  --brass:#8F6310; --brass-2:#B08023;
+  --deep:#141F33;  --on-deep:#F5F3ED; --on-deep-2:#A6AFC2;
+  --lift:0 1px 1px rgba(20,31,51,.04), 0 10px 30px -22px rgba(20,31,51,.45);
+
+  /* Escala tipográfica — siete pasos, razón ≈1.21, cuerpo 18 px.
+     Del cuerpo menor (15 px) al titular mayor (60 px) hay 1:4.       */
+  --t-1:.88rem;    /* dato menor: años, DOI, pies          15.0 px */
+  --t-0:.95rem;    /* texto secundario                     16.2 px */
+  --t-1b:1.06rem;  /* cuerpo                               18.0 px */
+  --t-2:1.22rem;   /* entradilla, títulos de ficha         20.7 px */
+  --t-3:1.5rem;    /* subtítulo                            25.5 px */
+  --t-4:clamp(1.7rem,2.4vw,2.15rem);   /* h2 de sección            */
+  --t-5:clamp(2.1rem,4vw,2.9rem);      /* h1 de página             */
+  --t-6:clamp(2.6rem,5vw,3.55rem);     /* nombre en portada        */
+
+  --measure:63ch;
+  --pad:clamp(20px,5vw,48px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E1524; --paper-2:#151E31; --paper-3:#1D2840;
+    --ink:#EDEFF4;   --ink-2:#AAB4C6;   --ink-3:#8A94A8;
+    --rule:#26314A;  --rule-2:#3A4763;
+    --brass:#E0A94A; --brass-2:#EFC178;
+    --deep:#070C16;  --on-deep:#EDEFF4; --on-deep-2:#98A3B8;
+    --lift:0 1px 1px rgba(0,0,0,.5), 0 10px 30px -22px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E1524; --paper-2:#151E31; --paper-3:#1D2840;
+  --ink:#EDEFF4;   --ink-2:#AAB4C6;   --ink-3:#8A94A8;
+  --rule:#26314A;  --rule-2:#3A4763;
+  --brass:#E0A94A; --brass-2:#EFC178;
+  --deep:#070C16;  --on-deep:#EDEFF4; --on-deep-2:#98A3B8;
+  --lift:0 1px 1px rgba(0,0,0,.5), 0 10px 30px -22px rgba(0,0,0,.9);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:92px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0;font-weight:400;text-wrap:balance}
+h1,h2,h3{font-family:"Bodoni Moda","Bodoni 72",Didot,Georgia,serif;line-height:1.14;
+         letter-spacing:-.005em}
+p{margin:0}
+img{max-width:100%;display:block}
+a{color:inherit}
+em{font-style:italic}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:2px}
+::selection{background:var(--brass);color:var(--paper)}
+
+/* Texto corrido justificado con partición de palabras; en bandera cuando la
+   medida se estrecha y la justificación abriría huecos. */
+.jt{text-align:justify;text-align-last:start;hyphens:auto;-webkit-hyphens:auto}
+@media (max-width:620px){.jt{text-align:left;hyphens:none;-webkit-hyphens:none}}
+
+/* ── Bilingüe ─────────────────────────────────────────────── */
+html:not([data-lang="en"]) [data-l="en"]{display:none !important}
+html[data-lang="en"] [data-l="es"]{display:none !important}
+
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+      font-variant-numeric:tabular-nums}
+.wrap{max-width:1160px;margin:0 auto;padding:0 var(--pad)}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--paper);
+      padding:10px 16px;z-index:100}
+.skip:focus{left:8px;top:8px}
+
+/* El renglón: hilo de latón que abre cada sección. */
+.hair{height:2px;background:var(--brass);width:34px;border-radius:2px}
+
+/* ── Cabecera ─────────────────────────────────────────────── */
+.top{position:sticky;top:0;z-index:60;
+     background:color-mix(in srgb,var(--paper) 90%,transparent);
+     backdrop-filter:blur(12px);border-bottom:1px solid var(--rule)}
+.topbar{max-width:1160px;margin:0 auto;padding:14px var(--pad);
+        display:flex;align-items:center;gap:16px}
+.brand{font-family:"Bodoni Moda",Didot,Georgia,serif;font-size:1.35rem;text-decoration:none;
+       white-space:nowrap;line-height:1;letter-spacing:.005em}
+.brand span{display:block;font-family:"Atkinson Hyperlegible",sans-serif;font-size:.8rem;
+            letter-spacing:.02em;color:var(--ink-3);margin-top:5px;font-style:normal}
+.navlinks{display:flex;gap:1px;list-style:none;margin:0 0 0 auto;padding:0;flex-wrap:wrap}
+.navlinks a{display:block;text-decoration:none;font-size:.88rem;padding:6px 8px;border-radius:3px;
+            white-space:nowrap;
+            color:var(--ink-2);transition:color .18s,background .18s}
+.navlinks a:hover{color:var(--ink);background:var(--paper-2)}
+.navlinks a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--brass)}
+.tools{display:flex;align-items:center;gap:8px}
+.langbtn,.menubtn{font-family:"JetBrains Mono",monospace;font-size:.82rem;
+       background:none;border:1px solid var(--rule-2);color:var(--ink-2);
+       padding:6px 10px;border-radius:3px;cursor:pointer;transition:all .18s;line-height:1.1}
+.langbtn:hover,.menubtn:hover{border-color:var(--brass);color:var(--brass)}
+.menubtn{display:none}
+@media (max-width:1100px){
+  .menubtn{display:block}
+  .navlinks{position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;
+            background:var(--paper);border-bottom:1px solid var(--rule);
+            padding:6px var(--pad) 14px;display:none}
+  .navlinks.open{display:flex}
+  .navlinks a{padding:11px 4px;font-size:1.06rem;border-bottom:1px solid var(--rule)}
+  .navlinks a[aria-current]{box-shadow:none;color:var(--brass)}
+  .tools{margin-left:auto}
+}
+
+/* ── Portada ──────────────────────────────────────────────── */
+.hero{padding:clamp(40px,6vw,76px) 0 clamp(32px,4vw,52px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);
+           gap:clamp(28px,5vw,64px);align-items:center}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:34px}}
+.kicker{font-family:"Bodoni Moda",Didot,Georgia,serif;font-style:italic;
+        font-size:var(--t-2);color:var(--brass);line-height:1.3}
+.hero-name{font-size:var(--t-6);line-height:1.02;margin:14px 0 0;font-weight:500}
+.hero-name em{display:block;font-style:italic;font-weight:400;color:var(--ink-2)}
+.hero-thesis{font-family:"Bodoni Moda",Didot,Georgia,serif;font-size:clamp(1.5rem,2vw,1.72rem);
+             line-height:1.26;margin-top:22px;max-width:23ch;color:var(--ink)}
+.hero-lead{margin-top:18px;max-width:54ch;color:var(--ink-2);font-size:var(--t-1b)}
+.cta-row{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+
+/* Retrato: marco de papel, no recuadro decorativo. */
+.portrait{margin:0}
+.portrait img{width:100%;height:auto;border-radius:2px;background:var(--paper-2)}
+@media (max-width:900px){
+  .portrait img{max-height:62vh;object-fit:cover;object-position:50% 22%}
+}
+.portrait figcaption{margin-top:12px;font-size:var(--t-0);color:var(--ink-3);line-height:1.5;
+                     border-left:2px solid var(--brass);padding-left:12px}
+.portrait figcaption strong{color:var(--ink-2);font-weight:700}
+
+.btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none;cursor:pointer;
+     font-family:"Atkinson Hyperlegible",sans-serif;font-size:var(--t-0);
+     padding:11px 20px;border-radius:3px;
+     border:1px solid var(--ink);background:transparent;color:var(--ink);
+     transition:background .18s,color .18s,border-color .18s}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn.solid:hover{background:var(--brass);border-color:var(--brass);color:#fff}
+.btn.ghost{border-color:var(--rule-2);color:var(--ink-2)}
+.btn.ghost:hover{border-color:var(--brass);background:transparent;color:var(--brass)}
+
+/* ── El instrumento: unidad relativa ──────────────────────────
+   La fracción es invariante; la duración depende de la unidad que
+   se tome como referencia y del tempo. Eso es lo que se oye.       */
+.instrument{background:var(--deep);color:var(--on-deep);padding:clamp(28px,4vw,44px) 0}
+.inst-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);
+           gap:clamp(24px,4vw,56px);align-items:start}
+@media (max-width:820px){.inst-grid{grid-template-columns:1fr;gap:26px}}
+.instrument h2{color:var(--on-deep);font-size:var(--t-3);margin-bottom:8px}
+.instrument .kicker{color:var(--brass-2)}
+.inst-note{color:var(--on-deep-2);font-size:var(--t-0);max-width:46ch;margin-top:12px;
+           line-height:1.55}
+.inst-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:16px}
+.inst-row .lbl{font-size:var(--t-1);color:var(--on-deep-2);min-width:9.5em}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);
+            padding:7px 11px;border:1px solid color-mix(in srgb,var(--on-deep-2) 45%,transparent);
+            background:transparent;color:var(--on-deep-2);border-radius:3px;cursor:pointer;
+            transition:all .15s;line-height:1.1}
+.seg button:hover{border-color:var(--brass-2);color:var(--brass-2)}
+.seg button[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:#fff}
+.bar-cap{font-size:var(--t-1);color:var(--on-deep-2);margin-bottom:8px}
+.bar{display:flex;gap:4px;height:86px;margin:0 0 18px}
+.bar i{flex:1;background:color-mix(in srgb,var(--on-deep) 10%,transparent);
+       border:1px solid color-mix(in srgb,var(--on-deep-2) 32%,transparent);border-radius:2px;
+       transition:background .1s,border-color .1s}
+.bar i.on{background:var(--brass);border-color:var(--brass)}
+.readout{border-top:1px solid color-mix(in srgb,var(--on-deep-2) 30%,transparent);
+         padding-top:14px;display:grid;gap:10px}
+.ro{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+.ro .k{font-size:var(--t-1);color:var(--on-deep-2)}
+.ro .v{font-family:"JetBrains Mono",monospace;font-size:var(--t-2);color:var(--on-deep)}
+.ro .v.big{font-family:"Bodoni Moda",Didot,serif;font-size:1.9rem;line-height:1;
+           color:var(--brass-2)}
+.playrow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.instrument .btn{border-color:var(--on-deep-2);color:var(--on-deep)}
+.instrument .btn:hover{background:var(--on-deep);color:var(--deep)}
+.instrument .btn.solid{background:var(--brass);border-color:var(--brass);color:#fff}
+.instrument .btn.solid:hover{background:var(--brass-2);border-color:var(--brass-2)}
+
+/* ── Encabezado de página interior ────────────────────────── */
+.pagehead{padding:clamp(38px,5.5vw,72px) 0 clamp(24px,3vw,36px)}
+.pagehead h1{font-size:var(--t-5);margin-top:12px;max-width:19ch;font-weight:500}
+.pagehead .lede{margin-top:18px;max-width:58ch;font-size:var(--t-2);color:var(--ink-2);
+                line-height:1.5}
+
+/* ── Secciones ────────────────────────────────────────────── */
+.sec{padding:clamp(34px,5vw,60px) 0;border-top:1px solid var(--rule)}
+.sec-grid{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);
+          gap:clamp(24px,5vw,72px);align-items:start}
+@media (max-width:940px){.sec-grid{grid-template-columns:1fr;gap:20px}}
+.sec-h{position:sticky;top:92px}
+@media (max-width:940px){.sec-h{position:static}}
+.sec-h .hair{margin-bottom:16px}
+.sec-h h2{font-size:var(--t-4);font-weight:500;margin-top:6px}
+.sec-intro{margin-top:14px;max-width:var(--measure);color:var(--ink-2);font-size:var(--t-1b)}
+.sec-body{display:flex;flex-direction:column;gap:clamp(20px,3vw,30px)}
+
+/* ── Prosa ────────────────────────────────────────────────── */
+.prose{display:flex;flex-direction:column;gap:16px;max-width:var(--measure)}
+.prose p{color:var(--ink-2);font-size:var(--t-1b)}
+.prose p:first-child{font-size:var(--t-2);color:var(--ink);line-height:1.52}
+.prose em{color:var(--ink)}
+
+/* ── Columnas (antes fichas con recuadro) ─────────────────── */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(206px,1fr));
+      gap:clamp(18px,2.4vw,28px)}
+.col{display:flex;flex-direction:column;gap:10px;padding-top:18px;
+     border-top:1px solid var(--rule-2)}
+.col .kind{font-family:"Bodoni Moda",Didot,serif;font-style:italic;font-size:var(--t-1b);
+           color:var(--brass)}
+.col h3{font-size:var(--t-2);font-weight:500}
+.col p{font-size:var(--t-0);color:var(--ink-2);flex:1;line-height:1.58}
+.col .meta{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);color:var(--ink-3);
+           line-height:1.5}
+.col .go{align-self:flex-start;font-size:var(--t-0);text-decoration:none;color:var(--ink);
+         border-bottom:1px solid var(--brass);padding-bottom:2px}
+.col .go:hover{color:var(--brass)}
+
+/* ── Catálogo ─────────────────────────────────────────────── */
+.catalog{list-style:none;margin:0;padding:0}
+.catalog li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:20px;
+            padding:15px 0;border-top:1px solid var(--rule)}
+.catalog li:first-child{border-top:none;padding-top:0}
+@media (max-width:640px){.catalog li{grid-template-columns:1fr;gap:5px}}
+.cat-meta{display:flex;flex-direction:column;gap:2px}
+.cat-year{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);color:var(--brass)}
+.cat-kind{font-size:var(--t-1);color:var(--ink-3);line-height:1.4}
+.cat-cite{font-size:var(--t-0);color:var(--ink-2);line-height:1.6;max-width:74ch}
+.cat-cite em{color:var(--ink);font-style:italic}
+.cat-links{display:flex;gap:16px;flex-wrap:wrap;margin-top:7px}
+.cat-links a{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);color:var(--ink);
+             text-decoration:none;border-bottom:1px solid var(--brass)}
+.cat-links a:hover{color:var(--brass)}
+
+/* ── Línea de tiempo ──────────────────────────────────────── */
+.timeline{list-style:none;margin:0;padding:0}
+.tl{display:grid;grid-template-columns:124px minmax(0,1fr);gap:22px;padding:0 0 24px;
+    position:relative}
+.tl::after{content:"";position:absolute;left:124px;top:20px;bottom:0;width:1px;
+           background:var(--rule)}
+.tl:last-child{padding-bottom:0}
+.tl:last-child::after{display:none}
+.tl-year{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);color:var(--brass)}
+.tl-body{position:relative}
+.tl-body::before{content:"";position:absolute;left:-26px;top:7px;width:9px;height:9px;
+                 border-radius:50%;background:var(--brass)}
+.tl-place{font-size:var(--t-1b)}
+.tl-text{font-size:var(--t-0);color:var(--ink-2);margin-top:4px;max-width:66ch;line-height:1.56}
+@media (max-width:640px){
+  .tl{grid-template-columns:1fr;gap:4px}
+  .tl::after,.tl-body::before{display:none}
+}
+
+/* ── Tesis ────────────────────────────────────────────────── */
+.thesis{border-top:2px solid var(--ink);padding-top:20px;display:flex;flex-direction:column;
+        gap:12px}
+.thesis .degree{font-family:"Bodoni Moda",Didot,serif;font-style:italic;font-size:var(--t-1b);
+                color:var(--brass)}
+.thesis h3{font-size:clamp(1.4rem,2.4vw,1.75rem);max-width:30ch;font-weight:500}
+.thesis .inst{font-size:var(--t-0);color:var(--ink-2)}
+.thesis .advisor{font-size:var(--t-1);color:var(--ink-3)}
+.thesis .abstract{font-size:var(--t-0);color:var(--ink-2);max-width:var(--measure);
+                  line-height:1.6}
+
+/* ── Módulos: aquí la numeración sí es información ────────── */
+.modules{list-style:none;margin:0;padding:0}
+.mod{display:grid;grid-template-columns:72px minmax(0,1fr);gap:22px;padding:18px 0;
+     border-top:1px solid var(--rule);align-items:start}
+.mod-n{font-family:"Bodoni Moda",Didot,serif;font-size:1.6rem;color:var(--brass);line-height:1;
+       font-weight:500}
+.mod-n small{display:block;font-family:"Atkinson Hyperlegible",sans-serif;font-size:var(--t-1);
+             color:var(--ink-3);margin-top:5px;font-weight:400}
+.mod-q{font-family:"Bodoni Moda",Didot,serif;font-style:italic;font-size:var(--t-2);
+       color:var(--ink);line-height:1.3}
+.mod-topic{font-size:var(--t-1);color:var(--ink-3);margin-bottom:5px}
+.mod-text{font-size:var(--t-0);color:var(--ink-2);margin-top:7px;max-width:66ch;line-height:1.58}
+.mod.is-published{background:var(--paper-2);border-radius:3px;
+                  padding-left:16px;padding-right:16px;margin-left:-16px;margin-right:-16px}
+.mod-flag{display:inline-block;margin-top:10px;font-family:"JetBrains Mono",monospace;
+          font-size:var(--t-1);color:#fff;background:var(--brass);border-radius:2px;
+          padding:3px 9px}
+
+/* ── Ficha DOI: el registro sí es un objeto, y se ve como tal ── */
+.doicard{border:1px solid var(--rule-2);border-radius:3px;overflow:hidden;
+         background:var(--paper-2);box-shadow:var(--lift);max-width:660px}
+.doicard-h{background:var(--deep);color:var(--on-deep);padding:22px 24px}
+.doicard-h .author{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);
+                   color:var(--on-deep-2)}
+.doicard-h h3{font-size:clamp(1.25rem,2.2vw,1.5rem);margin-top:10px;max-width:34ch;
+              color:var(--on-deep);font-weight:500}
+.doirows{list-style:none;margin:0;padding:8px 24px 16px}
+.doirows li{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;
+            padding:11px 0;border-bottom:1px solid var(--rule)}
+.doirows li:last-child{border-bottom:none}
+.doirows .k{font-size:var(--t-1);color:var(--ink-3)}
+.doirows .v{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);word-break:break-word}
+.doirows .v a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--brass)}
+.doicard-f{padding:4px 24px 24px;display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:540px){.doirows li{grid-template-columns:1fr;gap:3px}}
+
+/* ── Docencia ─────────────────────────────────────────────── */
+.teaching{list-style:none;margin:0;padding:0}
+.teaching li{padding:15px 0;border-top:1px solid var(--rule);
+             display:grid;grid-template-columns:112px minmax(0,1fr);gap:20px}
+.teaching li:first-child{border-top:none;padding-top:0}
+.teach-yr{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);color:var(--brass)}
+.teach-inst{font-size:var(--t-1b)}
+.teach-courses{font-size:var(--t-0);color:var(--ink-2);margin-top:5px;max-width:70ch;
+               line-height:1.58}
+@media (max-width:640px){.teaching li{grid-template-columns:1fr;gap:5px}}
+
+/* ── Parrilla de dos (géneros, criterios) ─────────────────── */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+       gap:clamp(20px,3vw,32px)}
+.grid2.cols2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.g2{padding-top:16px;border-top:1px solid var(--rule-2)}
+.g2 h3{font-size:var(--t-2);margin-bottom:8px;font-weight:500}
+.g2 p{font-size:var(--t-0);color:var(--ink-2);line-height:1.58}
+.g2 .num{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);color:var(--brass);
+         display:block;margin-bottom:8px}
+
+/* ── Pendientes ───────────────────────────────────────────── */
+.pending{list-style:none;margin:0;padding:0}
+.pending li{padding:14px 0;border-top:1px solid var(--rule);
+            display:grid;grid-template-columns:24px minmax(0,1fr);gap:14px}
+.pending li:first-child{border-top:none;padding-top:0}
+.pending .dot{width:9px;height:9px;border:1px solid var(--brass);border-radius:50%;margin-top:8px}
+.pending h3{font-size:var(--t-1b);font-family:"Atkinson Hyperlegible",sans-serif;font-weight:700}
+.pending p{font-size:var(--t-0);color:var(--ink-2);margin-top:3px;line-height:1.56}
+
+/* ── Nota, cita, estado ───────────────────────────────────── */
+.note{border-left:2px solid var(--brass);padding:2px 0 2px 18px;font-size:var(--t-0);
+      color:var(--ink-2);max-width:var(--measure);line-height:1.6}
+.cite{background:var(--paper-2);border-radius:3px;padding:16px 18px;max-width:var(--measure)}
+.cite .k{font-size:var(--t-1);color:var(--ink-3);display:block;margin-bottom:8px}
+.cite p{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);line-height:1.75;
+        color:var(--ink-2);word-break:break-word}
+.status{border:1px solid var(--rule-2);border-radius:3px;background:var(--paper-2);
+        overflow:hidden;max-width:var(--measure)}
+.status-h{display:flex;align-items:center;gap:10px;padding:12px 18px;
+          border-bottom:1px solid var(--rule);background:var(--paper-3)}
+.status-h .dot{width:9px;height:9px;border-radius:50%;background:var(--brass);flex:none}
+.status-h .s{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);color:var(--ink-2)}
+.status p{padding:16px 18px;font-size:var(--t-0);color:var(--ink-2);line-height:1.6}
+.ctarow{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ── Franja UCM ───────────────────────────────────────────── */
+.ucm{background:var(--deep);color:var(--on-deep);padding:clamp(34px,5vw,56px) 0}
+.ucm-in{display:flex;gap:32px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ucm h2{font-size:var(--t-4);color:var(--on-deep);max-width:20ch;font-weight:500}
+.ucm .kicker{color:var(--brass-2)}
+.ucm p{color:var(--on-deep-2);max-width:54ch;margin-top:12px;font-size:var(--t-0);line-height:1.6}
+.ucm .btn{border-color:var(--on-deep-2);color:var(--on-deep)}
+.ucm .btn:hover{background:var(--on-deep);color:var(--deep)}
+.ucm .pend{font-size:var(--t-1);color:var(--on-deep-2);
+           border:1px dashed var(--on-deep-2);border-radius:3px;padding:10px 14px}
+
+/* ── Filas de contacto ────────────────────────────────────── */
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;gap:18px;justify-content:space-between;align-items:baseline;
+         padding:14px 0;border-top:1px solid var(--rule);flex-wrap:wrap}
+.rows li:first-child{border-top:none;padding-top:0}
+.rows .k{font-size:var(--t-1);color:var(--ink-3)}
+.rows a,.rows .v{font-size:var(--t-1b);text-decoration:none;color:var(--ink)}
+.rows a{border-bottom:1px solid var(--brass);padding-bottom:1px}
+.rows a:hover{color:var(--brass)}
+
+/* ── Pie ──────────────────────────────────────────────────── */
+footer{border-top:1px solid var(--rule);padding:28px 0 44px;margin-top:clamp(34px,5vw,60px)}
+.foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+.foot p{font-size:var(--t-1);color:var(--ink-3)}
+.foot a{color:var(--ink-3);text-decoration:none;border-bottom:1px solid var(--rule-2)}
+.foot a:hover{color:var(--brass)}
+
+/* pie ampliado */
+.foot-lab{max-width:70ch;color:var(--ink-3);font-size:var(--t-1);line-height:1.55;margin:0 0 10px}
+.foot-lab strong{color:var(--ink-2);font-weight:700}
+.foot-links{font-size:var(--t-1);margin:0 0 14px}
+.foot-links a{color:var(--ink-2)}
+</style>
+<link rel="canonical" href="https://lconde02-arte.github.io/docencia.html">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:url" content="https://lconde02-arte.github.io/docencia.html">
+<meta property="og:site_name" content="Luis Alexander Conde Solano · M²TE Lab">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:image" content="https://lconde02-arte.github.io/img/al-juarismi.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top"><div class="topbar"><a class="brand" href="index.html">Conde Solano<span data-l="es">M²TE Lab · Matemática educativa</span><span data-l="en">M²TE Lab · Mathematics education</span></a><ul class="navlinks" id="navlinks"><li><a href="index.html"><span data-l="es">Inicio</span><span data-l="en">Home</span></a></li><li><a href="laboratorio.html"><span data-l="es">M²TE Lab</span><span data-l="en">M²TE Lab</span></a></li><li><a href="academico.html"><span data-l="es">Investigación</span><span data-l="en">Research</span></a></li><li><a href="semblanza.html" aria-current="page"><span data-l="es">Trayectoria</span><span data-l="en">Career</span></a></li><li><a href="contacto.html"><span data-l="es">Contacto</span><span data-l="en">Contact</span></a></li></ul><div class="tools"><button class="langbtn" type="button" data-langbtn aria-label="Switch language">EN</button><button class="menubtn" type="button" data-menubtn aria-expanded="false" aria-controls="navlinks" aria-label="Menú">☰</button></div></div></header>
+<main id="main">
+<header class="pagehead"><div class="wrap"><p class="kicker" data-l="es">Docencia</p><p class="kicker" data-l="en">Teaching</p><h1><span data-l="es">Los tres niveles del sistema</span><span data-l="en">The three levels of the system</span></h1><p class="lede" data-l="es">He dado clase de matemáticas a niños de once años, a estudiantes de ingeniería y a maestros en formación. Esa secuencia completa —y no sólo el último tramo— es lo que sostiene lo que explico hoy en el Grado de Maestro en Educación Primaria.</p><p class="lede" data-l="en">I have taught mathematics to eleven-year-olds, to engineering students and to student teachers. That full sequence —not only its last stretch— is what underpins what I teach today in the primary teaching degree.</p></div></header>
+<section class="sec" id="actual"><div class="wrap sec-grid"><header class="sec-h"><div class="hair" aria-hidden="true"></div><p class="kicker" data-l="es">Curso actual</p><p class="kicker" data-l="en">Current year</p><h2><span data-l="es">Universidad Complutense de Madrid</span><span data-l="en">Complutense University of Madrid</span></h2></header><div class="sec-body"><p class="sec-intro jt" data-l="es">Departamento de Didáctica de las Ciencias Experimentales, Sociales y Matemáticas. Facultad de Educación — Centro de Formación del Profesorado.</p><p class="sec-intro jt" data-l="en">Department of Didactics of Experimental, Social and Mathematical Sciences. Faculty of Education — Teacher Training Centre.</p><!-- ░░ ACTUALIZAR CADA CURSO: añadir año académico y grupos asignados ░░ --><ul class="teaching"><li><div class="teach-yr">6 ECTS</div><div><div class="teach-inst" data-l="es">Matemáticas y su Didáctica I</div><div class="teach-inst" data-l="en">Mathematics and its Teaching I</div><p class="teach-courses" data-l="es">Grado de Maestro en Educación Primaria.</p><p class="teach-courses" data-l="en">Degree in Primary Education Teaching.</p></div></li><li><div class="teach-yr">6 ECTS</div><div><div class="teach-inst" data-l="es">Matemáticas y su Didáctica II</div><div class="teach-inst" data-l="en">Mathematics and its Teaching II</div><p class="teach-courses" data-l="es">Grado de Maestro en Educación Primaria.</p><p class="teach-courses" data-l="en">Degree in Primary Education Teaching.</p></div></li><li><div class="teach-yr">6 ECTS</div><div><div class="teach-inst" data-l="es">Matemáticas y su Didáctica III</div><div class="teach-inst" data-l="en">Mathematics and its Teaching III</div><p class="teach-courses" data-l="es">Grado de Maestro en Educación Primaria.</p><p class="teach-courses" data-l="en">Degree in Primary Education Teaching.</p></div></li></ul><p class="note" data-l="es">Las tutorías se concretan por correo electrónico. Los materiales que uso en clase son de acceso libre y están publicados con licencia y DOI en el apartado de software.</p><p class="note" data-l="en">Office hours are arranged by email. The materials I use in class are openly available and published with a licence and DOI in the software section.</p><div class="ctarow"><a class="btn solid" href="contacto.html" data-l="es">Pedir tutoría</a><a class="btn solid" href="contacto.html" data-l="en">Request a tutorial</a><a class="btn ghost" href="interactivos.html" data-l="es">Materiales de clase</a><a class="btn ghost" href="interactivos.html" data-l="en">Classroom materials</a></div></div></div></section>
+<section class="sec" id="niveles"><div class="wrap sec-grid"><header class="sec-h"><div class="hair" aria-hidden="true"></div><p class="kicker" data-l="es">El argumento</p><p class="kicker" data-l="en">The argument</p><h2><span data-l="es">Por qué importa haber estado en los tres</span><span data-l="en">Why having been in all three matters</span></h2></header><div class="sec-body"><div class="prose"><p class="jt" data-l="es">Enseñé matemáticas y física durante años en colegios de Colombia, con jornadas de veintiocho horas semanales de clase directa. Después enseñé cálculo, álgebra lineal y ecuaciones diferenciales en la universidad. Y desde hace una década formo a quienes van a dar clase.</p><p class="jt" data-l="en">I taught mathematics and physics for years in Colombian schools, with twenty-eight hours of direct classroom teaching a week. I then taught calculus, linear algebra and differential equations at university. And for a decade I have been training those who will teach.</p><p class="jt" data-l="es">Las tres experiencias no son intercambiables. En el aula de primaria se aprende qué obstáculos aparecen de verdad cuando un niño reparte una unidad, y cuáles son invenciones de los libros de texto. En la universidad se aprende hacia dónde conduce lo que se enseñó mal diez años antes. En la formación de profesorado se trabaja con las dos cosas a la vez.</p><p class="jt" data-l="en">The three are not interchangeable. In the primary classroom you learn which obstacles really appear when a child partitions a unit, and which ones are inventions of the textbooks. At university you see where badly taught content leads ten years later. In teacher education you work with both at once.</p><p class="jt" data-l="es">Por eso mis diseños didácticos no salen de una revisión bibliográfica: salen de haber visto fallar la explicación delante de treinta estudiantes. El software que publico es la forma citable de esa experiencia, y vuelve al aula para ser puesto a prueba otra vez.</p><p class="jt" data-l="en">This is why my instructional designs do not come out of a literature review: they come from having watched an explanation fail in front of thirty students. The software I publish is the citable form of that experience, and it returns to the classroom to be tested again.</p></div></div></div></section>
+<section class="sec" id="recorrido"><div class="wrap sec-grid"><header class="sec-h"><div class="hair" aria-hidden="true"></div><p class="kicker" data-l="es">Recorrido</p><p class="kicker" data-l="en">Trajectory</p><h2><span data-l="es">Dónde he enseñado</span><span data-l="en">Where I have taught</span></h2></header><div class="sec-body"><ul class="teaching"><li><div class="teach-yr">2024–</div><div><div class="teach-inst">Universidad Complutense de Madrid</div><p class="teach-courses" data-l="es">Matemáticas y su Didáctica I, II y III (6 ECTS cada una) — Grado de Maestro en Educación Primaria, Facultad de Educación.</p><p class="teach-courses" data-l="en">Mathematics and its Teaching I, II and III (6 ECTS each) — primary teaching degree, Faculty of Education.</p></div></li><li><div class="teach-yr">2016–2024</div><div><div class="teach-inst">Universidad de Medellín</div><p class="teach-courses" data-l="es">Cálculo Diferencial, Cálculo Integral, Matemáticas I, Álgebra y Trigonometría — Ingenierías, Ciencias Básicas y Económicas. Maestría en Educación Matemática y Maestría en Educación: Didáctica de las Matemáticas, Pensamiento Numérico, Tecnologías Digitales en Clase de Matemáticas, Metodología de la Investigación.</p><p class="teach-courses" data-l="en">Differential Calculus, Integral Calculus, Mathematics I, Algebra and Trigonometry — engineering, basic sciences and economics. Master’s programmes: Didactics of Mathematics, Number Sense, Digital Technologies in the Mathematics Classroom, Research Methodology.</p></div></li><li><div class="teach-yr">2015–2016</div><div><div class="teach-inst">Universidad de Antioquia</div><p class="teach-courses" data-l="es">Práctica Pedagógica I y II, Diseño de Materiales para Internet, Matemática II para las Ciencias, Trabajo de Grado. Coordinador de la Licenciatura en Matemática y Física. Maestría en Educación: Metodologías de Investigación en Educación Matemática.</p><p class="teach-courses" data-l="en">Pedagogical Practice I and II, Designing Materials for the Internet, Mathematics II for the Sciences, Final Projects. Coordinator of the Mathematics and Physics teaching degree. Master’s in Education: Research Methodologies in Mathematics Education.</p></div></li><li><div class="teach-yr">2014</div><div><div class="teach-inst" data-l="es">Centro Regional de Formación Docente (CRESON)</div><div class="teach-inst" data-l="en">Regional Teacher Education Centre (CRESON)</div><p class="teach-courses" data-l="es">Investigación en Didáctica de las Matemáticas. Profesor investigador a tiempo completo. Hermosillo, Sonora, México.</p><p class="teach-courses" data-l="en">Research in Mathematics Education. Full-time research faculty. Hermosillo, Sonora, Mexico.</p></div></li><li><div class="teach-yr">2020</div><div><div class="teach-inst">Universidad Técnica Particular de Loja</div><p class="teach-courses" data-l="es">Fundamentos de la Aritmética — Maestría en Educación, mención Enseñanza de la Matemática. Ecuador.</p><p class="teach-courses" data-l="en">Foundations of Arithmetic — master’s in Education, Mathematics Teaching. Ecuador.</p></div></li><li><div class="teach-yr">2001–2013</div><div><div class="teach-inst">Universidad Industrial de Santander</div><p class="teach-courses" data-l="es">Ecuaciones Diferenciales, Cálculo I y II, Álgebra Lineal — tronco común de Matemáticas, Ingenierías y Licenciatura en Matemáticas.</p><p class="teach-courses" data-l="en">Differential Equations, Calculus I and II, Linear Algebra — common core for Mathematics, Engineering and the Mathematics teaching degree.</p></div></li><li><div class="teach-yr">2005–2006</div><div><div class="teach-inst">Universidad de Pamplona</div><p class="teach-courses" data-l="es">Profesor-tutor de Matemáticas e Informática — Licenciatura en Matemáticas. Sede Bucaramanga, Colombia.</p><p class="teach-courses" data-l="en">Tutor in Mathematics and Computing — Mathematics teaching degree. Bucaramanga campus, Colombia.</p></div></li><li><div class="teach-yr">1999–2007</div><div><div class="teach-inst" data-l="es">Educación básica y media · Colombia</div><div class="teach-inst" data-l="en">School teaching · Colombia</div><p class="teach-courses" data-l="es">Matemáticas y Física en el Colegio Santa Ana (Bucaramanga), el Colegio Integrado San José (Cimitarra), el Colegio Nuevo Cambridge (Floridablanca) y Pierre de Fermat (Barrancabermeja). Veintiocho horas semanales de docencia directa.</p><p class="teach-courses" data-l="en">Mathematics and Physics at Colegio Santa Ana (Bucaramanga), Colegio Integrado San José (Cimitarra), Colegio Nuevo Cambridge (Floridablanca) and Pierre de Fermat (Barrancabermeja). Twenty-eight contact hours a week.</p></div></li></ul></div></div></section>
+<section class="sec" id="direccion"><div class="wrap sec-grid"><header class="sec-h"><div class="hair" aria-hidden="true"></div><p class="kicker" data-l="es">Dirección y gestión</p><p class="kicker" data-l="en">Supervision and management</p><h2><span data-l="es">Trabajos dirigidos y coordinación</span><span data-l="en">Supervised work and coordination</span></h2></header><div class="sec-body"><p class="sec-intro jt" data-l="es">He dirigido una tesis doctoral en curso, cuatro tesis de maestría defendidas y tres trabajos de grado, todos con texto completo en repositorio público. Coordiné la Licenciatura en Matemática y Física de la Universidad de Antioquia y dirigí el Programa de Ciencias Básicas de la Universitaria de Investigación y Desarrollo.</p><p class="sec-intro jt" data-l="en">I have supervised one doctoral thesis in progress, four completed master’s theses and three final degree projects, all with full text in public repositories. I coordinated the Mathematics and Physics teaching degree at the Universidad de Antioquia and directed the Basic Sciences Programme at the Universitaria de Investigación y Desarrollo.</p><div class="ctarow"><a class="btn solid" href="academico.html#tesis" data-l="es">Ver las tesis dirigidas</a><a class="btn solid" href="academico.html#tesis" data-l="en">See supervised theses</a><a class="btn ghost" href="semblanza.html" data-l="es">Volver a la trayectoria</a><a class="btn ghost" href="semblanza.html" data-l="en">Back to career</a></div></div></div></section>
+</main>
+<footer><div class="wrap foot"><p class="foot-lab" data-l="es"><strong>M²TE Lab</strong> · Laboratorio de Matemáticas, Música y Tecnología Educativa. Una iniciativa de Luis Alexander Conde Solano, profesor en la Facultad de Educación de la Universidad Complutense de Madrid.</p><p class="foot-lab" data-l="en"><strong>M²TE Lab</strong> · Mathematics, Music and Educational Technology Laboratory. An initiative by Luis Alexander Conde Solano, lecturer in the Faculty of Education at the Complutense University of Madrid.</p><p class="foot-links"><a href="interactivos.html"><span data-l="es">Software</span><span data-l="en">Software</span></a> · <a href="profesor-asistente.html">Profesor Asistente</a> · <a href="musica.html"><span data-l="es">Música y tiple</span><span data-l="en">Music and tiple</span></a> · <a href="semblanza.html"><span data-l="es">Semblanza</span><span data-l="en">Profile</span></a> · <a href="docencia.html"><span data-l="es">Docencia</span><span data-l="en">Teaching</span></a> · <a href="formacion.html"><span data-l="es">Formación y tesis</span><span data-l="en">Education and theses</span></a></p><p>© 2026 Luis Alexander Conde Solano · <span data-l="es">Madrid, España</span><span data-l="en">Madrid, Spain</span></p><p><a href="https://orcid.org/0009-0003-3188-534X" target="_blank" rel="noopener">ORCID 0009-0003-3188-534X</a> · <a href="mailto:lconde02@ucm.es">lconde02@ucm.es</a></p></div></footer>
+<script>
+(function(){
+  var root=document.documentElement;
+
+  /* ── Idioma ───────────────────────────────────────────── */
+  function readLang(){try{return localStorage.getItem('lacs-lang');}catch(e){return null;}}
+  function writeLang(v){try{localStorage.setItem('lacs-lang',v);}catch(e){}}
+  function setLang(l){
+    root.setAttribute('data-lang',l);
+    root.setAttribute('lang',l);
+    document.querySelectorAll('[data-langbtn]').forEach(function(b){
+      b.textContent = (l==='es') ? 'EN' : 'ES';
+      b.setAttribute('aria-label', l==='es' ? 'Switch to English' : 'Cambiar a español');
+    });
+    writeLang(l);
+    if(window.__unitRender) window.__unitRender();
+  }
+  setLang(readLang()==='en'?'en':'es');
+  document.addEventListener('click',function(e){
+    if(e.target.closest('[data-langbtn]'))
+      setLang(root.getAttribute('data-lang')==='es'?'en':'es');
+  });
+
+  /* ── Menú móvil ───────────────────────────────────────── */
+  var mb=document.querySelector('[data-menubtn]'), nl=document.getElementById('navlinks');
+  if(mb&&nl){
+    mb.addEventListener('click',function(){
+      var open=nl.classList.toggle('open');
+      mb.setAttribute('aria-expanded',open?'true':'false');
+    });
+    nl.addEventListener('click',function(e){
+      if(e.target.tagName==='A'){nl.classList.remove('open');mb.setAttribute('aria-expanded','false');}
+    });
+  }
+
+  /* ── Unidad relativa ──────────────────────────────────────
+     La fracción no cambia. Lo que cambia es la unidad que se toma
+     como referencia — y con ella, la duración real de esa misma
+     fracción. Ese desacople es lo que el instrumento deja oír.     */
+  var bar=document.getElementById('unitBar');
+  if(!bar) return;
+
+  var UNITS={
+    1:{es:'redonda', en:'whole note',   beats:4},
+    2:{es:'blanca',  en:'half note',    beats:2},
+    4:{es:'negra',   en:'quarter note', beats:1}
+  };
+  var PARTS={
+    1:{es:'redonda',en:'whole note'}, 2:{es:'blanca',en:'half note'},
+    3:{es:'tresillo',en:'triplet'},   4:{es:'negra',en:'quarter note'},
+    6:{es:'seisillo',en:'sextuplet'}, 8:{es:'corchea',en:'eighth note'}
+  };
+  var unit=2, div=4, bpm=90, ac=null, playing=false;
+
+  var fracEl=document.getElementById('roFrac'),
+      refEl =document.getElementById('roRef'),
+      durEl =document.getElementById('roDur'),
+      figEl =document.getElementById('roFig'),
+      play  =document.getElementById('unitPlay');
+
+  function lang(){ return root.getAttribute('data-lang')==='en' ? 'en' : 'es'; }
+  function unitSeconds(){ return UNITS[unit].beats * (60/bpm); }
+  function partSeconds(){ return unitSeconds()/div; }
+
+  function render(){
+    var L=lang();
+    if(bar.children.length!==div){
+      bar.innerHTML='';
+      for(var i=0;i<div;i++) bar.appendChild(document.createElement('i'));
+    }
+    fracEl.textContent='1/'+div;
+    refEl.textContent=UNITS[unit][L];
+    durEl.textContent=Math.round(partSeconds()*1000)+' ms';
+    var p=PARTS[unit*div];
+    figEl.textContent = p ? p[L] : (L==='es'?'sin figura propia':'no standard figure');
+    document.querySelectorAll('[data-unit]').forEach(function(b){
+      b.setAttribute('aria-pressed', (+b.dataset.unit===unit)?'true':'false'); });
+    document.querySelectorAll('[data-div]').forEach(function(b){
+      b.setAttribute('aria-pressed', (+b.dataset.div===div)?'true':'false'); });
+    document.querySelectorAll('[data-bpm]').forEach(function(b){
+      b.setAttribute('aria-pressed', (+b.dataset.bpm===bpm)?'true':'false'); });
+  }
+  window.__unitRender=render;
+
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-unit],[data-div],[data-bpm]');
+    if(!b) return;
+    if(b.dataset.unit) unit=+b.dataset.unit;
+    if(b.dataset.div)  div =+b.dataset.div;
+    if(b.dataset.bpm)  bpm =+b.dataset.bpm;
+    render();
+  });
+
+  function click(t,strong){
+    var o=ac.createOscillator(), g=ac.createGain();
+    o.type='square'; o.frequency.setValueAtTime(strong?1320:880,t);
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(strong?0.16:0.09,t+0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.09);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+0.11);
+  }
+
+  play.addEventListener('click',function(){
+    if(playing) return;
+    try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); }catch(err){ ac=null; }
+    if(ac && ac.state==='suspended') ac.resume();
+    playing=true; play.disabled=true;
+    var step=partSeconds(), total=unitSeconds()*2, cells=bar.children, n=Math.round(total/step);
+    if(ac){ var t0=ac.currentTime+0.06;
+      for(var i=0;i<n;i++) click(t0+i*step, (i%div)===0); }
+    var start=performance.now();
+    (function frame(now){
+      var el=((now||performance.now())-start)/1000;
+      var idx=Math.floor(el/step)%div;
+      for(var j=0;j<cells.length;j++) cells[j].classList.toggle('on', j===idx);
+      if(el<total){ requestAnimationFrame(frame); }
+      else{ for(var k=0;k<cells.length;k++) cells[k].classList.remove('on');
+            playing=false; play.disabled=false; }
+    })(start);
+  });
+
+  render();
+})();
+</script>
+<script src="analytics.js" defer></script>
+</body>
+</html>
