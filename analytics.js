@@ -34,6 +34,7 @@ var GOATCOUNTER_CODE = "";
 var USOS = {
   "corrector.html":             "uso/profesor-asistente",
   "regletas-ritmicas.html":     "uso/modulo-8-regletas-ritmicas",
+  "figuras-geometricas-que-suenan.html": "uso/modulo-9-figuras-que-suenan",
   "figuras-y-silencios.html":   "uso/figuras-y-silencios",
   "del-trazo-a-la-funcion.html":"uso/del-trazo-a-la-funcion"
 };

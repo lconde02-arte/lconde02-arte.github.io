@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fichas técnicas de los recursos | Luis A. Conde Solano</title>
+<meta name="description" content="Fichas técnicas de los recursos del M²TE Lab: título, autoría, año, fundamentación matemática y musical, objetivos didácticos, destinatarios, acceso, referencias científicas, licencia y versión de cada producto.">
+<meta name="author" content="Luis Alexander Conde Solano">
+<meta property="og:title" content="Fichas técnicas de los recursos | Luis A. Conde Solano">
+<meta property="og:description" content="Fichas técnicas de los recursos del M²TE Lab: título, autoría, año, fundamentación matemática y musical, objetivos didácticos, destinatarios, acceso, referencias científicas, licencia y versión de cada producto.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* ── Tokens ────────────────────────────────────────────────
+   Tinta índigo · papel cálido · un solo acento en latón.      */
+:root{
+  --paper:#FBFAF6; --paper-2:#F3F1E9; --paper-3:#E9E6DB;
+  --ink:#141F33;   --ink-2:#4C5871;   --ink-3:#6D7688;
+  --rule:#E0DBCD;  --rule-2:#C7C1AF;
+  --brass:#8F6310; --brass-2:#B08023;
+  --deep:#141F33;  --on-deep:#F5F3ED; --on-deep-2:#A6AFC2;
+  --lift:0 1px 1px rgba(20,31,51,.04), 0 10px 30px -22px rgba(20,31,51,.45);
+
+  /* Escala tipográfica — siete pasos, razón ≈1.21, cuerpo 18 px.
+     Del cuerpo menor (15 px) al titular mayor (60 px) hay 1:4.       */
+  --t-1:.88rem;    /* dato menor: años, DOI, pies          15.0 px */
+  --t-0:.95rem;    /* texto secundario                     16.2 px */
+  --t-1b:1.06rem;  /* cuerpo                               18.0 px */
+  --t-2:1.22rem;   /* entradilla, títulos de ficha         20.7 px */
+  --t-3:1.5rem;    /* subtítulo                            25.5 px */
+  --t-4:clamp(1.7rem,2.4vw,2.15rem);   /* h2 de sección            */
+  --t-5:clamp(2.1rem,4vw,2.9rem);      /* h1 de página             */
+  --t-6:clamp(2.6rem,5vw,3.55rem);     /* nombre en portada        */
+
+  --measure:63ch;
+  --pad:clamp(20px,5vw,48px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E1524; --paper-2:#151E31; --paper-3:#1D2840;
+    --ink:#EDEFF4;   --ink-2:#AAB4C6;   --ink-3:#8A94A8;
+    --rule:#26314A;  --rule-2:#3A4763;
+    --brass:#E0A94A; --brass-2:#EFC178;
+    --deep:#070C16;  --on-deep:#EDEFF4; --on-deep-2:#98A3B8;
+    --lift:0 1px 1px rgba(0,0,0,.5), 0 10px 30px -22px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E1524; --paper-2:#151E31; --paper-3:#1D2840;
+  --ink:#EDEFF4;   --ink-2:#AAB4C6;   --ink-3:#8A94A8;
+  --rule:#26314A;  --rule-2:#3A4763;
+  --brass:#E0A94A; --brass-2:#EFC178;
+  --deep:#070C16;  --on-deep:#EDEFF4; --on-deep-2:#98A3B8;
+  --lift:0 1px 1px rgba(0,0,0,.5), 0 10px 30px -22px rgba(0,0,0,.9);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:92px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0;font-weight:400;text-wrap:balance}
+h1,h2,h3{font-family:"Bodoni Moda","Bodoni 72",Didot,Georgia,serif;line-height:1.14;
+         letter-spacing:-.005em}
+p{margin:0}
+img{max-width:100%;display:block}
+a{color:inherit}
+em{font-style:italic}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:2px}
+::selection{background:var(--brass);color:var(--paper)}
+
+/* Texto corrido justificado con partición de palabras; en bandera cuando la
+   medida se estrecha y la justificación abriría huecos. */
+.jt{text-align:justify;text-align-last:start;hyphens:auto;-webkit-hyphens:auto}
+@media (max-width:620px){.jt{text-align:left;hyphens:none;-webkit-hyphens:none}}
+
+/* ── Bilingüe ─────────────────────────────────────────────── */
+html:not([data-lang="en"]) [data-l="en"]{display:none !important}
+html[data-lang="en"] [data-l="es"]{display:none !important}
+
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+      font-variant-numeric:tabular-nums}
+.wrap{max-width:1160px;margin:0 auto;padding:0 var(--pad)}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--paper);
+      padding:10px 16px;z-index:100}
+.skip:focus{left:8px;top:8px}
+
+/* El renglón: hilo de latón que abre cada sección. */
+.hair{height:2px;background:var(--brass);width:34px;border-radius:2px}
+
+/* ── Cabecera ─────────────────────────────────────────────── */
+.top{position:sticky;top:0;z-index:60;
+     background:color-mix(in srgb,var(--paper) 90%,transparent);
+     backdrop-filter:blur(12px);border-bottom:1px solid var(--rule)}
+.topbar{max-width:1160px;margin:0 auto;padding:14px var(--pad);
+        display:flex;align-items:center;gap:16px}
+.brand{font-family:"Bodoni Moda",Didot,Georgia,serif;font-size:1.35rem;text-decoration:none;
+       white-space:nowrap;line-height:1;letter-spacing:.005em}
+.brand span{display:block;font-family:"Atkinson Hyperlegible",sans-serif;font-size:.8rem;
+            letter-spacing:.02em;color:var(--ink-3);margin-top:5px;font-style:normal}
+.navlinks{display:flex;gap:1px;list-style:none;margin:0 0 0 auto;padding:0;flex-wrap:wrap}
+.navlinks a{display:block;text-decoration:none;font-size:.88rem;padding:6px 8px;border-radius:3px;
+            white-space:nowrap;
+            color:var(--ink-2);transition:color .18s,background .18s}
+.navlinks a:hover{color:var(--ink);background:var(--paper-2)}
+.navlinks a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--brass)}
+.tools{display:flex;align-items:center;gap:8px}
+.langbtn,.menubtn{font-family:"JetBrains Mono",monospace;font-size:.82rem;
+       background:none;border:1px solid var(--rule-2);color:var(--ink-2);
+       padding:6px 10px;border-radius:3px;cursor:pointer;transition:all .18s;line-height:1.1}
+.langbtn:hover,.menubtn:hover{border-color:var(--brass);color:var(--brass)}
+.menubtn{display:none}
+@media (max-width:1100px){
+  .menubtn{display:block}
+  .navlinks{position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;
+            background:var(--paper);border-bottom:1px solid var(--rule);
+            padding:6px var(--pad) 14px;display:none}
+  .navlinks.open{display:flex}
+  .navlinks a{padding:11px 4px;font-size:1.06rem;border-bottom:1px solid var(--rule)}
+  .navlinks a[aria-current]{box-shadow:none;color:var(--brass)}
+  .tools{margin-left:auto}
+}
+
+/* ── Portada ──────────────────────────────────────────────── */
+.hero{padding:clamp(40px,6vw,76px) 0 clamp(32px,4vw,52px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);
+           gap:clamp(28px,5vw,64px);align-items:center}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:34px}}
+.kicker{font-family:"Bodoni Moda",Didot,Georgia,serif;font-style:italic;
+        font-size:var(--t-2);color:var(--brass);line-height:1.3}
+.hero-name{font-size:var(--t-6);line-height:1.02;margin:14px 0 0;font-weight:500}
+.hero-name em{display:block;font-style:italic;font-weight:400;color:var(--ink-2)}
+.hero-thesis{font-family:"Bodoni Moda",Didot,Georgia,serif;font-size:clamp(1.5rem,2vw,1.72rem);
+             line-height:1.26;margin-top:22px;max-width:23ch;color:var(--ink)}
+.hero-lead{margin-top:18px;max-width:54ch;color:var(--ink-2);font-size:var(--t-1b)}
+.cta-row{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+
+/* Retrato: marco de papel, no recuadro decorativo. */
+.portrait{margin:0}
+.portrait img{width:100%;height:auto;border-radius:2px;background:var(--paper-2)}
+@media (max-width:900px){
+  .portrait img{max-height:62vh;object-fit:cover;object-position:50% 22%}
+}
+.portrait figcaption{margin-top:12px;font-size:var(--t-0);color:var(--ink-3);line-height:1.5;
+                     border-left:2px solid var(--brass);padding-left:12px}
+.portrait figcaption strong{color:var(--ink-2);font-weight:700}
+
+.btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none;cursor:pointer;
+     font-family:"Atkinson Hyperlegible",sans-serif;font-size:var(--t-0);
+     padding:11px 20px;border-radius:3px;
+     border:1px solid var(--ink);background:transparent;color:var(--ink);
+     transition:background .18s,color .18s,border-color .18s}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn.solid:hover{background:var(--brass);border-color:var(--brass);color:#fff}
+.btn.ghost{border-color:var(--rule-2);color:var(--ink-2)}
+.btn.ghost:hover{border-color:var(--brass);background:transparent;color:var(--brass)}
+
+/* ── El instrumento: unidad relativa ──────────────────────────
+   La fracción es invariante; la duración depende de la unidad que
+   se tome como referencia y del tempo. Eso es lo que se oye.       */
+.instrument{background:var(--deep);color:var(--on-deep);padding:clamp(28px,4vw,44px) 0}
+.inst-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);
+           gap:clamp(24px,4vw,56px);align-items:start}
+@media (max-width:820px){.inst-grid{grid-template-columns:1fr;gap:26px}}
+.instrument h2{color:var(--on-deep);font-size:var(--t-3);margin-bottom:8px}
+.instrument .kicker{color:var(--brass-2)}
+.inst-note{color:var(--on-deep-2);font-size:var(--t-0);max-width:46ch;margin-top:12px;
+           line-height:1.55}
+.inst-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:16px}
+.inst-row .lbl{font-size:var(--t-1);color:var(--on-deep-2);min-width:9.5em}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);
+            padding:7px 11px;border:1px solid color-mix(in srgb,var(--on-deep-2) 45%,transparent);
+            background:transparent;color:var(--on-deep-2);border-radius:3px;cursor:pointer;
+            transition:all .15s;line-height:1.1}
+.seg button:hover{border-color:var(--brass-2);color:var(--brass-2)}
+.seg button[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:#fff}
+.bar-cap{font-size:var(--t-1);color:var(--on-deep-2);margin-bottom:8px}
+.bar{display:flex;gap:4px;height:86px;margin:0 0 18px}
+.bar i{flex:1;background:color-mix(in srgb,var(--on-deep) 10%,transparent);
+       border:1px solid color-mix(in srgb,var(--on-deep-2) 32%,transparent);border-radius:2px;
+       transition:background .1s,border-color .1s}
+.bar i.on{background:var(--brass);border-color:var(--brass)}
+.readout{border-top:1px solid color-mix(in srgb,var(--on-deep-2) 30%,transparent);
+         padding-top:14px;display:grid;gap:10px}
+.ro{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+.ro .k{font-size:var(--t-1);color:var(--on-deep-2)}
+.ro .v{font-family:"JetBrains Mono",monospace;font-size:var(--t-2);color:var(--on-deep)}
+.ro .v.big{font-family:"Bodoni Moda",Didot,serif;font-size:1.9rem;line-height:1;
+           color:var(--brass-2)}
+.playrow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.instrument .btn{border-color:var(--on-deep-2);color:var(--on-deep)}
+.instrument .btn:hover{background:var(--on-deep);color:var(--deep)}
+.instrument .btn.solid{background:var(--brass);border-color:var(--brass);color:#fff}
+.instrument .btn.solid:hover{background:var(--brass-2);border-color:var(--brass-2)}
+
+/* ── Encabezado de página interior ────────────────────────── */
+.pagehead{padding:clamp(38px,5.5vw,72px) 0 clamp(24px,3vw,36px)}
+.pagehead h1{font-size:var(--t-5);margin-top:12px;max-width:19ch;font-weight:500}
+.pagehead .lede{margin-top:18px;max-width:58ch;font-size:var(--t-2);color:var(--ink-2);
+                line-height:1.5}
+
+/* ── Secciones ────────────────────────────────────────────── */
+.sec{padding:clamp(34px,5vw,60px) 0;border-top:1px solid var(--rule)}
+.sec-grid{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);
+          gap:clamp(24px,5vw,72px);align-items:start}
+@media (max-width:940px){.sec-grid{grid-template-columns:1fr;gap:20px}}
+.sec-h{position:sticky;top:92px}
+@media (max-width:940px){.sec-h{position:static}}
+.sec-h .hair{margin-bottom:16px}
+.sec-h h2{font-size:var(--t-4);font-weight:500;margin-top:6px}
+.sec-intro{margin-top:14px;max-width:var(--measure);color:var(--ink-2);font-size:var(--t-1b)}
+.sec-body{display:flex;flex-direction:column;gap:clamp(20px,3vw,30px)}
+
+/* ── Prosa ────────────────────────────────────────────────── */
+.prose{display:flex;flex-direction:column;gap:16px;max-width:var(--measure)}
+.prose p{color:var(--ink-2);font-size:var(--t-1b)}
+.prose p:first-child{font-size:var(--t-2);color:var(--ink);line-height:1.52}
+.prose em{color:var(--ink)}
+
+/* ── Columnas (antes fichas con recuadro) ─────────────────── */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(206px,1fr));
+      gap:clamp(18px,2.4vw,28px)}
+.col{display:flex;flex-direction:column;gap:10px;padding-top:18px;
+     border-top:1px solid var(--rule-2)}
+.col .kind{font-family:"Bodoni Moda",Didot,serif;font-style:italic;font-size:var(--t-1b);
+           color:var(--brass)}
+.col h3{font-size:var(--t-2);font-weight:500}
+.col p{font-size:var(--t-0);color:var(--ink-2);flex:1;line-height:1.58}
+.col .meta{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);color:var(--ink-3);
+           line-height:1.5}
+.col .go{align-self:flex-start;font-size:var(--t-0);text-decoration:none;color:var(--ink);
+         border-bottom:1px solid var(--brass);padding-bottom:2px}
+.col .go:hover{color:var(--brass)}
+
+/* ── Catálogo ─────────────────────────────────────────────── */
+.catalog{list-style:none;margin:0;padding:0}
+.catalog li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:20px;
+            padding:15px 0;border-top:1px solid var(--rule)}
+.catalog li:first-child{border-top:none;padding-top:0}
+@media (max-width:640px){.catalog li{grid-template-columns:1fr;gap:5px}}
+.cat-meta{display:flex;flex-direction:column;gap:2px}
+.cat-year{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);color:var(--brass)}
+.cat-kind{font-size:var(--t-1);color:var(--ink-3);line-height:1.4}
+.cat-cite{font-size:var(--t-0);color:var(--ink-2);line-height:1.6;max-width:74ch}
+.cat-cite em{color:var(--ink);font-style:italic}
+.cat-links{display:flex;gap:16px;flex-wrap:wrap;margin-top:7px}
+.cat-links a{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);color:var(--ink);
+             text-decoration:none;border-bottom:1px solid var(--brass)}
+.cat-links a:hover{color:var(--brass)}
+
+/* ── Línea de tiempo ──────────────────────────────────────── */
+.timeline{list-style:none;margin:0;padding:0}
+.tl{display:grid;grid-template-columns:124px minmax(0,1fr);gap:22px;padding:0 0 24px;
+    position:relative}
+.tl::after{content:"";position:absolute;left:124px;top:20px;bottom:0;width:1px;
+           background:var(--rule)}
+.tl:last-child{padding-bottom:0}
+.tl:last-child::after{display:none}
+.tl-year{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);color:var(--brass)}
+.tl-body{position:relative}
+.tl-body::before{content:"";position:absolute;left:-26px;top:7px;width:9px;height:9px;
+                 border-radius:50%;background:var(--brass)}
+.tl-place{font-size:var(--t-1b)}
+.tl-text{font-size:var(--t-0);color:var(--ink-2);margin-top:4px;max-width:66ch;line-height:1.56}
+@media (max-width:640px){
+  .tl{grid-template-columns:1fr;gap:4px}
+  .tl::after,.tl-body::before{display:none}
+}
+
+/* ── Tesis ────────────────────────────────────────────────── */
+.thesis{border-top:2px solid var(--ink);padding-top:20px;display:flex;flex-direction:column;
+        gap:12px}
+.thesis .degree{font-family:"Bodoni Moda",Didot,serif;font-style:italic;font-size:var(--t-1b);
+                color:var(--brass)}
+.thesis h3{font-size:clamp(1.4rem,2.4vw,1.75rem);max-width:30ch;font-weight:500}
+.thesis .inst{font-size:var(--t-0);color:var(--ink-2)}
+.thesis .advisor{font-size:var(--t-1);color:var(--ink-3)}
+.thesis .abstract{font-size:var(--t-0);color:var(--ink-2);max-width:var(--measure);
+                  line-height:1.6}
+
+/* ── Módulos: aquí la numeración sí es información ────────── */
+.modules{list-style:none;margin:0;padding:0}
+.mod{display:grid;grid-template-columns:72px minmax(0,1fr);gap:22px;padding:18px 0;
+     border-top:1px solid var(--rule);align-items:start}
+.mod-n{font-family:"Bodoni Moda",Didot,serif;font-size:1.6rem;color:var(--brass);line-height:1;
+       font-weight:500}
+.mod-n small{display:block;font-family:"Atkinson Hyperlegible",sans-serif;font-size:var(--t-1);
+             color:var(--ink-3);margin-top:5px;font-weight:400}
+.mod-q{font-family:"Bodoni Moda",Didot,serif;font-style:italic;font-size:var(--t-2);
+       color:var(--ink);line-height:1.3}
+.mod-topic{font-size:var(--t-1);color:var(--ink-3);margin-bottom:5px}
+.mod-text{font-size:var(--t-0);color:var(--ink-2);margin-top:7px;max-width:66ch;line-height:1.58}
+.mod.is-published{background:var(--paper-2);border-radius:3px;
+                  padding-left:16px;padding-right:16px;margin-left:-16px;margin-right:-16px}
+.mod-flag{display:inline-block;margin-top:10px;font-family:"JetBrains Mono",monospace;
+          font-size:var(--t-1);color:#fff;background:var(--brass);border-radius:2px;
+          padding:3px 9px}
+a.mod-open{text-decoration:none;transition:background .18s}
+a.mod-open:hover,a.mod-open:focus-visible{background:var(--ink)}
+
+/* ── Ficha DOI: el registro sí es un objeto, y se ve como tal ── */
+.doicard{border:1px solid var(--rule-2);border-radius:3px;overflow:hidden;
+         background:var(--paper-2);box-shadow:var(--lift);max-width:660px}
+.doicard-h{background:var(--deep);color:var(--on-deep);padding:22px 24px}
+.doicard-h .author{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);
+                   color:var(--on-deep-2)}
+.doicard-h h3{font-size:clamp(1.25rem,2.2vw,1.5rem);margin-top:10px;max-width:34ch;
+              color:var(--on-deep);font-weight:500}
+.doirows{list-style:none;margin:0;padding:8px 24px 16px}
+.doirows li{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;
+            padding:11px 0;border-bottom:1px solid var(--rule)}
+.doirows li:last-child{border-bottom:none}
+.doirows .k{font-size:var(--t-1);color:var(--ink-3)}
+.doirows .v{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);word-break:break-word}
+.doirows .v a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--brass)}
+.doicard-f{padding:4px 24px 24px;display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:540px){.doirows li{grid-template-columns:1fr;gap:3px}}
+
+/* ── Docencia ─────────────────────────────────────────────── */
+.teaching{list-style:none;margin:0;padding:0}
+.teaching li{padding:15px 0;border-top:1px solid var(--rule);
+             display:grid;grid-template-columns:112px minmax(0,1fr);gap:20px}
+.teaching li:first-child{border-top:none;padding-top:0}
+.teach-yr{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);color:var(--brass)}
+.teach-inst{font-size:var(--t-1b)}
+.teach-courses{font-size:var(--t-0);color:var(--ink-2);margin-top:5px;max-width:70ch;
+               line-height:1.58}
+@media (max-width:640px){.teaching li{grid-template-columns:1fr;gap:5px}}
+
+/* ── Parrilla de dos (géneros, criterios) ─────────────────── */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+       gap:clamp(20px,3vw,32px)}
+.grid2.cols2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.g2{padding-top:16px;border-top:1px solid var(--rule-2)}
+.g2 h3{font-size:var(--t-2);margin-bottom:8px;font-weight:500}
+.g2 p{font-size:var(--t-0);color:var(--ink-2);line-height:1.58}
+.g2 .num{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);color:var(--brass);
+         display:block;margin-bottom:8px}
+
+/* ── Pendientes ───────────────────────────────────────────── */
+.pending{list-style:none;margin:0;padding:0}
+.pending li{padding:14px 0;border-top:1px solid var(--rule);
+            display:grid;grid-template-columns:24px minmax(0,1fr);gap:14px}
+.pending li:first-child{border-top:none;padding-top:0}
+.pending .dot{width:9px;height:9px;border:1px solid var(--brass);border-radius:50%;margin-top:8px}
+.pending h3{font-size:var(--t-1b);font-family:"Atkinson Hyperlegible",sans-serif;font-weight:700}
+.pending p{font-size:var(--t-0);color:var(--ink-2);margin-top:3px;line-height:1.56}
+
+/* ── Nota, cita, estado ───────────────────────────────────── */
+.note{border-left:2px solid var(--brass);padding:2px 0 2px 18px;font-size:var(--t-0);
+      color:var(--ink-2);max-width:var(--measure);line-height:1.6}
+.cite{background:var(--paper-2);border-radius:3px;padding:16px 18px;max-width:var(--measure)}
+.cite .k{font-size:var(--t-1);color:var(--ink-3);display:block;margin-bottom:8px}
+.cite p{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);line-height:1.75;
+        color:var(--ink-2);word-break:break-word}
+.status{border:1px solid var(--rule-2);border-radius:3px;background:var(--paper-2);
+        overflow:hidden;max-width:var(--measure)}
+.status-h{display:flex;align-items:center;gap:10px;padding:12px 18px;
+          border-bottom:1px solid var(--rule);background:var(--paper-3)}
+.status-h .dot{width:9px;height:9px;border-radius:50%;background:var(--brass);flex:none}
+.status-h .s{font-family:"JetBrains Mono",monospace;font-size:var(--t-1);color:var(--ink-2)}
+.status p{padding:16px 18px;font-size:var(--t-0);color:var(--ink-2);line-height:1.6}
+.ctarow{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ── Franja UCM ───────────────────────────────────────────── */
+.ucm{background:var(--deep);color:var(--on-deep);padding:clamp(34px,5vw,56px) 0}
+.ucm-in{display:flex;gap:32px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ucm h2{font-size:var(--t-4);color:var(--on-deep);max-width:20ch;font-weight:500}
+.ucm .kicker{color:var(--brass-2)}
+.ucm p{color:var(--on-deep-2);max-width:54ch;margin-top:12px;font-size:var(--t-0);line-height:1.6}
+.ucm .btn{border-color:var(--on-deep-2);color:var(--on-deep)}
+.ucm .btn:hover{background:var(--on-deep);color:var(--deep)}
+.ucm .pend{font-size:var(--t-1);color:var(--on-deep-2);
+           border:1px dashed var(--on-deep-2);border-radius:3px;padding:10px 14px}
+
+/* ── Filas de contacto ────────────────────────────────────── */
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;gap:18px;justify-content:space-between;align-items:baseline;
+         padding:14px 0;border-top:1px solid var(--rule);flex-wrap:wrap}
+.rows li:first-child{border-top:none;padding-top:0}
+.rows .k{font-size:var(--t-1);color:var(--ink-3)}
+.rows a,.rows .v{font-size:var(--t-1b);text-decoration:none;color:var(--ink)}
+.rows a{border-bottom:1px solid var(--brass);padding-bottom:1px}
+.rows a:hover{color:var(--brass)}
+
+/* ── Pie ──────────────────────────────────────────────────── */
+footer{border-top:1px solid var(--rule);padding:28px 0 44px;margin-top:clamp(34px,5vw,60px)}
+.foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+.foot p{font-size:var(--t-1);color:var(--ink-3)}
+.foot a{color:var(--ink-3);text-decoration:none;border-bottom:1px solid var(--rule-2)}
+.foot a:hover{color:var(--brass)}
+
+/* pie ampliado */
+.foot-lab{max-width:70ch;color:var(--ink-3);font-size:var(--t-1);line-height:1.55;margin:0 0 10px}
+.foot-lab strong{color:var(--ink-2);font-weight:700}
+.foot-links{font-size:var(--t-1);margin:0 0 14px}
+.foot-links a{color:var(--ink-2)}
+
+.miga{margin:0 0 14px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.76rem}
+.miga a{color:var(--ink-3);text-decoration:none}
+.miga a:hover,.miga a:focus-visible{color:var(--brass)}
+
+/* ── Fichas técnicas ──────────────────────────────────── */
+.ficha{scroll-margin-top:96px;border:1px solid var(--rule);border-radius:3px;background:var(--paper);
+       padding:clamp(18px,3vw,30px);margin:0 0 26px}
+.ficha-h{border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:4px}
+.ficha-h .ficha-k{font-family:"JetBrains Mono",monospace;font-size:.68rem;letter-spacing:.16em;
+       text-transform:uppercase;color:var(--brass);margin:0 0 6px}
+.ficha-h h3{font-family:"Bodoni Moda",Didot,serif;font-weight:500;font-size:clamp(1.18rem,2.4vw,1.46rem);
+       line-height:1.22;margin:0;color:var(--ink)}
+.fichaq{margin:0;padding:0}
+.fichaq>div{display:grid;grid-template-columns:minmax(150px,170px) 1fr;gap:4px 22px;
+       padding:13px 0;border-bottom:1px solid var(--rule)}
+.fichaq>div:last-child{border-bottom:0;padding-bottom:0}
+.fichaq dt{font-family:"JetBrains Mono",monospace;font-size:.7rem;letter-spacing:.07em;
+       text-transform:uppercase;color:var(--ink-2);line-height:1.5;margin:3px 0 0}
+.fichaq dd{margin:0;font-size:.95rem;line-height:1.68;color:var(--ink);text-wrap:pretty}
+.fichaq dd ul{margin:0;padding-left:1.1em}
+.fichaq dd li{margin:0 0 5px}
+.fichaq dd li:last-child{margin-bottom:0}
+.fichaq dd .mono{font-family:"JetBrains Mono",monospace;font-size:.82rem}
+.fichaq dd a{color:var(--brass)}
+@media (max-width:720px){
+  .fichaq>div{grid-template-columns:1fr;gap:3px;padding:12px 0}
+  .fichaq dt{margin-top:0}
+}
+.fichanav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px;padding:0;list-style:none}
+.fichanav li{margin:0}
+.fichanav a{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:.72rem;
+       letter-spacing:.04em;text-decoration:none;color:var(--ink-2);border:1px solid var(--rule);
+       border-radius:2px;padding:6px 11px;transition:border-color .18s,color .18s}
+.fichanav a:hover,.fichanav a:focus-visible{color:var(--brass);border-color:var(--brass)}
+</style>
+<link rel="canonical" href="https://lconde02-arte.github.io/fichas.html">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:url" content="https://lconde02-arte.github.io/fichas.html">
+<meta property="og:site_name" content="Luis Alexander Conde Solano · M²TE Lab">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:image" content="https://lconde02-arte.github.io/img/al-juarismi.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top"><div class="topbar"><a class="brand" href="index.html">Conde Solano<span data-l="es">M²TE Lab · Matemática educativa</span><span data-l="en">M²TE Lab · Mathematics education</span></a><ul class="navlinks" id="navlinks"><li><a href="index.html"><span data-l="es">Inicio</span><span data-l="en">Home</span></a></li><li><a href="laboratorio.html" aria-current="page"><span data-l="es">M²TE Lab</span><span data-l="en">M²TE Lab</span></a></li><li><a href="academico.html"><span data-l="es">Investigación</span><span data-l="en">Research</span></a></li><li><a href="semblanza.html"><span data-l="es">Trayectoria</span><span data-l="en">Career</span></a></li><li><a href="contacto.html"><span data-l="es">Contacto</span><span data-l="en">Contact</span></a></li></ul><div class="tools"><button class="langbtn" type="button" data-langbtn aria-label="Switch language">EN</button><button class="menubtn" type="button" data-menubtn aria-expanded="false" aria-controls="navlinks" aria-label="Menú">☰</button></div></div></header>
+<main id="main"><header class="pagehead"><div class="wrap"><p class="miga"><a href="laboratorio.html"><span data-l="es">← M²TE Lab</span><span data-l="en">← M²TE Lab</span></a></p><p class="kicker" data-l="es">Documentación</p><p class="kicker" data-l="en">Documentation</p><h1><span data-l="es">Fichas técnicas de los recursos</span><span data-l="en">Technical descriptions of the resources</span></h1><p class="lede" data-l="es">Cada recurso del M²TE Lab se documenta aquí con los mismos ocho campos: autoría, año de desarrollo, fundamentación matemática y musical, objetivos didácticos, destinatarios, vía de acceso, referencias científicas relacionadas y licencia con versión. El formato permite citar un recurso, valorar su alcance educativo y comprobar en qué estado de publicación se encuentra.</p><p class="lede" data-l="en">Every resource in the M²TE Lab is documented here under the same eight fields: authorship, year of development, mathematical and musical grounding, learning objectives, intended users, route of access, related scientific references, and licence with version. The format allows a resource to be cited, its educational scope to be assessed, and its publication status to be checked.</p></div></header><section class="sec" id="fichas"><div class="wrap sec-grid"><header class="sec-h"><div class="hair" aria-hidden="true"></div><p class="kicker" data-l="es">Siete recursos</p><p class="kicker" data-l="en">Seven resources</p><h2><span data-l="es">Fichas</span><span data-l="en">Descriptions</span></h2></header><div class="sec-body"><ul class="fichanav"><li><a href="#fracciones"><span data-l="es">Las fracciones al ritmo de la música</span><span data-l="en">Fractions to the Rhythm of Music</span></a></li><li><a href="#modulo-iv"><span data-l="es">Módulo IV · Figuras y Silencios</span><span data-l="en">Module IV · Figuras y Silencios</span></a></li><li><a href="#modulo-viii"><span data-l="es">Módulo VIII · Regletas Rítmicas</span><span data-l="en">Module VIII · Regletas Rítmicas</span></a></li><li><a href="#modulo-ix"><span data-l="es">Módulo IX · Figuras que suenan</span><span data-l="en">Module IX · Shapes that sound</span></a></li><li><a href="#equiparticiones"><span data-l="es">Equiparticiones Musicales</span><span data-l="en">Equiparticiones Musicales</span></a></li><li><a href="#del-trazo"><span data-l="es">Del trazo a la función</span><span data-l="en">From Stroke to Function</span></a></li><li><a href="#profesor-asistente"><span data-l="es">Profesor Asistente</span><span data-l="en">Profesor Asistente</span></a></li></ul><p class="note" data-l="es">La fundamentación de cada recurso explicita la estructura matemática que el diseño pone en juego y el papel que desempeña el soporte musical. Los campos de licencia y versión declaran con precisión lo que está depositado con identificador persistente y lo que continúa en vía de publicación.</p><p class="note" data-l="en">The grounding of each resource makes explicit the mathematical structure the design brings into play and the role performed by its musical support. The licence and version fields state precisely what is deposited with a persistent identifier and what remains on its way to publication.</p><article class="ficha" id="fracciones"><header class="ficha-h"><p class="ficha-k" data-l="es">Secuencia completa</p><p class="ficha-k" data-l="en">Full sequence</p><h3><span data-l="es">Las fracciones al ritmo de la música</span><span data-l="en">Fractions to the Rhythm of Music</span></h3></header><dl class="fichaq"><div><dt data-l="es">Autoría</dt><dt data-l="en">Authorship</dt><dd data-l="es">Luis Alexander Conde Solano (Universidad Complutense de Madrid, <span class="mono">ORCID 0009-0003-3188-534X</span>)</dd><dd data-l="en">Luis Alexander Conde Solano (Complutense University of Madrid, <span class="mono">ORCID 0009-0003-3188-534X</span>)</dd></div><div><dt data-l="es">Año de desarrollo</dt><dt data-l="en">Year of development</dt><dd data-l="es">2018 – 2026, en desarrollo continuo por módulos</dd><dd data-l="en">2018 – 2026, in continuous development by modules</dd></div><div><dt data-l="es">Fundamentación matemática y musical</dt><dt data-l="en">Mathematical and musical grounding</dt><dd data-l="es">La duración musical ofrece una unidad que se divide de manera exacta y audible: la redonda contiene dos blancas, cuatro negras, ocho corcheas. Esa jerarquía de figuras realiza la equipartición de la unidad y hace perceptible la unidad relativa, es decir, el hecho de que una misma figura vale una fracción distinta según la unidad de referencia que se elija. Sobre ese soporte la secuencia construye equivalencia, comparación y suma de fracciones con un registro sonoro que acompaña al simbólico y al gráfico.</dd><dd data-l="en">Musical duration supplies a unit that divides exactly and audibly: a whole note contains two half notes, four quarter notes, eight eighth notes. That hierarchy of figures realises the equipartition of the unit and makes the relative unit perceptible, namely the fact that one and the same figure represents a different fraction depending on the reference unit chosen. On that foundation the sequence builds equivalence, comparison and addition of fractions with an aural register alongside the symbolic and the graphical.</dd></div><div><dt data-l="es">Objetivos didácticos</dt><dt data-l="en">Learning objectives</dt><dd data-l="es"><ul><li>Reconocer la equipartición exacta de la unidad en el sistema de figuras musicales.</li><li>Identificar la unidad de referencia y advertir cómo su cambio altera el valor de la fracción.</li><li>Establecer equivalencias entre figuras, fracciones y representaciones gráficas.</li><li>Comparar, ordenar y sumar fracciones apoyándose en la duración percibida.</li><li>Transitar con soltura entre el registro sonoro, el gráfico y el simbólico.</li></ul></dd><dd data-l="en"><ul><li>Recognise the exact equipartition of the unit within the system of musical figures.</li><li>Identify the reference unit and notice how changing it alters the value of the fraction.</li><li>Establish equivalences between figures, fractions and graphical representations.</li><li>Compare, order and add fractions supported by perceived duration.</li><li>Move fluently between the aural, graphical and symbolic registers.</li></ul></dd></div><div><dt data-l="es">Destinatarios</dt><dt data-l="en">Intended users</dt><dd data-l="es">Educación primaria y educación secundaria obligatoria, y formación inicial y permanente del profesorado de matemáticas. Los módulos cubren desde educación infantil (Módulo IX) hasta 3.º de ESO.</dd><dd data-l="en">Primary and lower secondary education, and initial and continuing mathematics teacher education. The modules span early childhood education (Module IX) through to age 14–15.</dd></div><div><dt data-l="es">Recurso interactivo o material descargable</dt><dt data-l="en">Interactive resource or downloadable material</dt><dd data-l="es">Nueve módulos documentados en <a href="interactivos.html#fracciones">Software y diseños</a>. Disponibles en línea y sin instalación: Módulo IV, <a href="interactivos/figuras-y-silencios.html">Figuras y Silencios</a>; Módulo VIII, <a href="interactivos/regletas-ritmicas.html">Regletas Rítmicas</a>; Módulo IX, <a href="interactivos/figuras-geometricas-que-suenan.html">Figuras geométricas que suenan</a>.</dd><dd data-l="en">Nine modules documented in <a href="interactivos.html#fracciones">Software and designs</a>. Available online with no installation: Module IV, <a href="interactivos/figuras-y-silencios.html">Figuras y Silencios</a>; Module VIII, <a href="interactivos/regletas-ritmicas.html">Regletas Rítmicas</a>; Module IX, <a href="interactivos/figuras-geometricas-que-suenan.html">Figuras geométricas que suenan</a>.</dd></div><div><dt data-l="es">Referencias científicas relacionadas</dt><dt data-l="en">Related scientific references</dt><dd data-l="es"><ul><li>Conde, A., Parada, S. y Liern, V. (2026). <em>Feeling and making sense of fractions: relative unit and musical time in teacher education</em>. 49th Conference of PME, Helsinki, p.&nbsp;470.</li><li>Conde, A., Parada, S. y Jácome, I. (2026). <em>Oír la fracción: equipartición y unidad relativa en música desde un enfoque DUA</em>. 5th Porto International Conference on Research in Education.</li><li>Conde, A. (2026). <em>Fracciones que suenan: un diseño didáctico inclusivo con enfoque DUA desde el contexto musical</em>. SEIEM, Sevilla.</li></ul></dd><dd data-l="en"><ul><li>Conde, A., Parada, S. &amp; Liern, V. (2026). <em>Feeling and making sense of fractions: relative unit and musical time in teacher education</em>. 49th Conference of PME, Helsinki, p.&nbsp;470.</li><li>Conde, A., Parada, S. &amp; Jácome, I. (2026). <em>Oír la fracción: equipartición y unidad relativa en música desde un enfoque DUA</em>. 5th Porto International Conference on Research in Education.</li><li>Conde, A. (2026). <em>Fracciones que suenan: un diseño didáctico inclusivo con enfoque DUA desde el contexto musical</em>. SEIEM, Seville.</li></ul></dd></div><div><dt data-l="es">Licencia y versión</dt><dt data-l="en">Licence and version</dt><dd data-l="es">Cada módulo recibe su propia licencia y su propio identificador al publicarse. El Módulo IV cuenta ya con <span class="mono">DOI 10.5281/zenodo.20613332</span> y licencia CC BY 4.0. Los módulos restantes siguen esa misma vía conforme se liberan.</dd><dd data-l="en">Each module receives its own licence and identifier upon release. Module IV already holds <span class="mono">DOI 10.5281/zenodo.20613332</span> under a CC BY 4.0 licence. The remaining modules follow the same route as they are released.</dd></div></dl></article><article class="ficha" id="modulo-iv"><header class="ficha-h"><p class="ficha-k" data-l="es">Módulo IV · Publicado</p><p class="ficha-k" data-l="en">Module IV · Published</p><h3><span data-l="es">Figuras y Silencios: software educativo sobre figuras musicales y fracciones de duración</span><span data-l="en">Figuras y Silencios: educational software on musical figures and fractions of duration</span></h3></header><dl class="fichaq"><div><dt data-l="es">Autoría</dt><dt data-l="en">Authorship</dt><dd data-l="es">Luis Alexander Conde Solano (Universidad Complutense de Madrid, <span class="mono">ORCID 0009-0003-3188-534X</span>)</dd><dd data-l="en">Luis Alexander Conde Solano (Complutense University of Madrid, <span class="mono">ORCID 0009-0003-3188-534X</span>)</dd></div><div><dt data-l="es">Año de desarrollo</dt><dt data-l="en">Year of development</dt><dd data-l="es">2026</dd><dd data-l="en">2026</dd></div><div><dt data-l="es">Fundamentación matemática y musical</dt><dt data-l="en">Mathematical and musical grounding</dt><dd data-l="es">El módulo aborda la correspondencia entre el sistema de figuras musicales y las fracciones de la unidad de tiempo, incorporando los silencios como duraciones de pleno derecho. Cada figura y cada silencio ocupan una parte exacta del compás, de modo que la suma de duraciones puede escucharse, verse y escribirse en forma fraccionaria. El silencio resulta decisivo desde el punto de vista matemático, porque sostiene la idea de que una parte de la unidad puede estar presente sin ser sonora.</dd><dd data-l="en">The module addresses the correspondence between the system of musical figures and fractions of the unit of time, bringing rests in as durations in their own right. Every figure and every rest occupies an exact part of the bar, so the sum of durations can be heard, seen and written in fractional form. Rests prove mathematically decisive, since they sustain the idea that a part of the unit may be present without being sounded.</dd></div><div><dt data-l="es">Objetivos didácticos</dt><dt data-l="en">Learning objectives</dt><dd data-l="es"><ul><li>Asociar cada figura musical con la fracción de la unidad de tiempo que representa.</li><li>Integrar los silencios en el cómputo de duraciones.</li><li>Componer y descomponer un compás como suma de fracciones.</li><li>Verificar auditivamente las equivalencias obtenidas por escrito.</li></ul></dd><dd data-l="en"><ul><li>Associate each musical figure with the fraction of the time unit it represents.</li><li>Integrate rests into the computation of durations.</li><li>Compose and decompose a bar as a sum of fractions.</li><li>Verify aurally the equivalences obtained in writing.</li></ul></dd></div><div><dt data-l="es">Destinatarios</dt><dt data-l="en">Intended users</dt><dd data-l="es">Educación primaria y primeros cursos de educación secundaria obligatoria, y formación del profesorado. Requiere navegador con sonido y funciona sin instalación.</dd><dd data-l="en">Primary education and the first years of lower secondary education, and teacher education. Requires a browser with sound and runs with no installation.</dd></div><div><dt data-l="es">Recurso interactivo o material descargable</dt><dt data-l="en">Interactive resource or downloadable material</dt><dd data-l="es">Aplicación HTML interactiva: <a href="interactivos/figuras-y-silencios.html">abrir el módulo</a>. Registro, versión citable y descarga en <a href="https://doi.org/10.5281/zenodo.20613332" target="_blank" rel="noopener">Zenodo</a>.</dd><dd data-l="en">Interactive HTML application: <a href="interactivos/figuras-y-silencios.html">open the module</a>. Record, citable version and download on <a href="https://doi.org/10.5281/zenodo.20613332" target="_blank" rel="noopener">Zenodo</a>.</dd></div><div><dt data-l="es">Referencias científicas relacionadas</dt><dt data-l="en">Related scientific references</dt><dd data-l="es"><ul><li>Conde, A. (2026). <em>Fracciones que suenan: un diseño didáctico inclusivo con enfoque DUA desde el contexto musical</em>. SEIEM, Sevilla.</li><li>Conde, A., Parada, S. y Liern, V. (2026). <em>Feeling and making sense of fractions</em>. 49th Conference of PME, Helsinki, p.&nbsp;470.</li></ul></dd><dd data-l="en"><ul><li>Conde, A. (2026). <em>Fracciones que suenan: un diseño didáctico inclusivo con enfoque DUA desde el contexto musical</em>. SEIEM, Seville.</li><li>Conde, A., Parada, S. &amp; Liern, V. (2026). <em>Feeling and making sense of fractions</em>. 49th Conference of PME, Helsinki, p.&nbsp;470.</li></ul></dd></div><div><dt data-l="es">Licencia y versión</dt><dt data-l="en">Licence and version</dt><dd data-l="es">CC BY 4.0 · publicado el 9 de junio de 2026 · <span class="mono">DOI 10.5281/zenodo.20613332</span></dd><dd data-l="en">CC BY 4.0 · published 9 June 2026 · <span class="mono">DOI 10.5281/zenodo.20613332</span></dd></div></dl></article><article class="ficha" id="modulo-viii"><header class="ficha-h"><p class="ficha-k" data-l="es">Módulo VIII · En línea</p><p class="ficha-k" data-l="en">Module VIII · Online</p><h3><span data-l="es">Regletas Rítmicas: duración, perímetro y área</span><span data-l="en">Regletas Rítmicas: duration, perimeter and area</span></h3></header><dl class="fichaq"><div><dt data-l="es">Autoría</dt><dt data-l="en">Authorship</dt><dd data-l="es">Luis Alexander Conde Solano (Universidad Complutense de Madrid, <span class="mono">ORCID 0009-0003-3188-534X</span>)</dd><dd data-l="en">Luis Alexander Conde Solano (Complutense University of Madrid, <span class="mono">ORCID 0009-0003-3188-534X</span>)</dd></div><div><dt data-l="es">Año de desarrollo</dt><dt data-l="en">Year of development</dt><dd data-l="es">2026</dd><dd data-l="en">2026</dd></div><div><dt data-l="es">Fundamentación matemática y musical</dt><dt data-l="en">Mathematical and musical grounding</dt><dd data-l="es">La duración se representa como longitud: cada regleta mide lo que dura la figura que encarna. Al encadenar regletas y cerrar el trazado aparece un contorno poligonal cuyo perímetro coincide con la suma de las duraciones empleadas, y cuya área introduce una segunda magnitud derivada de la misma construcción. El módulo enlaza así la aritmética de fracciones de tiempo con la geometría de la medida, y los modos de polígonos regulares e irregulares permiten estudiar el papel del ángulo en la forma resultante.</dd><dd data-l="en">Duration is represented as length: each rod measures exactly as long as the figure it embodies. Chaining rods and closing the path produces a polygonal outline whose perimeter equals the sum of the durations used, and whose area introduces a second magnitude derived from the same construction. The module thereby links the arithmetic of fractions of time to the geometry of measurement, while the regular and irregular polygon modes allow the role of angle in the resulting shape to be studied.</dd></div><div><dt data-l="es">Objetivos didácticos</dt><dt data-l="en">Learning objectives</dt><dd data-l="es"><ul><li>Representar duraciones musicales como longitudes mensurables.</li><li>Reconocer el perímetro de un contorno como suma de las duraciones que lo componen.</li><li>Distinguir perímetro y área en figuras construidas con las mismas piezas.</li><li>Analizar el efecto del ángulo de giro sobre la forma y sobre la clasificación del polígono.</li><li>Reproducir el contorno en forma sonora y contrastar lo escuchado con lo medido.</li></ul></dd><dd data-l="en"><ul><li>Represent musical durations as measurable lengths.</li><li>Recognise the perimeter of an outline as the sum of the durations composing it.</li><li>Distinguish perimeter from area in figures built with the same pieces.</li><li>Analyse the effect of the rotation angle on shape and on polygon classification.</li><li>Play the outline back as sound and contrast what is heard with what is measured.</li></ul></dd></div><div><dt data-l="es">Destinatarios</dt><dt data-l="en">Intended users</dt><dd data-l="es">Último ciclo de educación primaria y educación secundaria obligatoria, y formación del profesorado. Cuatro modos de trabajo: libre, figuras, polígonos regulares y polígonos irregulares.</dd><dd data-l="en">Upper primary and lower secondary education, and teacher education. Four working modes: free, figures, regular polygons and irregular polygons.</dd></div><div><dt data-l="es">Recurso interactivo o material descargable</dt><dt data-l="en">Interactive resource or downloadable material</dt><dd data-l="es">Aplicación interactiva alojada en el laboratorio: <a href="interactivos/regletas-ritmicas.html">abrir el Módulo VIII</a>. Permite guardar y exportar las construcciones desde la propia aplicación.</dd><dd data-l="en">Interactive application hosted in the laboratory: <a href="interactivos/regletas-ritmicas.html">open Module VIII</a>. Constructions can be saved and exported from within the application itself.</dd></div><div><dt data-l="es">Referencias científicas relacionadas</dt><dt data-l="en">Related scientific references</dt><dd data-l="es"><ul><li>Conde, A., Parada, S. y Jácome, I. (2026). <em>Oír la fracción: equipartición y unidad relativa en música desde un enfoque DUA</em>. 5th Porto International Conference on Research in Education.</li></ul></dd><dd data-l="en"><ul><li>Conde, A., Parada, S. &amp; Jácome, I. (2026). <em>Oír la fracción: equipartición y unidad relativa en música desde un enfoque DUA</em>. 5th Porto International Conference on Research in Education.</li></ul></dd></div><div><dt data-l="es">Licencia y versión</dt><dt data-l="en">Licence and version</dt><dd data-l="es">Versión en línea de 2026. El depósito en Zenodo, con licencia MIT para el código y CC BY 4.0 para los materiales didácticos, queda pendiente de realizar, siguiendo la vía del Módulo IV.</dd><dd data-l="en">2026 online version. Deposit on Zenodo, under an MIT licence for the code and CC BY 4.0 for the didactic materials, remains to be completed, following the route taken for Module IV.</dd></div></dl></article><article class="ficha" id="modulo-ix"><header class="ficha-h"><p class="ficha-k" data-l="es">Módulo IX · En línea</p><p class="ficha-k" data-l="en">Module IX · Online</p><h3><span data-l="es">Figuras geométricas que suenan</span><span data-l="en">Geometric shapes that sound</span></h3></header><dl class="fichaq"><div><dt data-l="es">Autoría</dt><dt data-l="en">Authorship</dt><dd data-l="es">Luis Alexander Conde Solano (Universidad Complutense de Madrid, <span class="mono">ORCID 0009-0003-3188-534X</span>)</dd><dd data-l="en">Luis Alexander Conde Solano (Complutense University of Madrid, <span class="mono">ORCID 0009-0003-3188-534X</span>)</dd></div><div><dt data-l="es">Año de desarrollo</dt><dt data-l="en">Year of development</dt><dd data-l="es">2026</dd><dd data-l="en">2026</dd></div><div><dt data-l="es">Fundamentación matemática y musical</dt><dt data-l="en">Mathematical and musical grounding</dt><dd data-l="es">El módulo abre la secuencia en la etapa más temprana y traslada la correspondencia entre forma y duración al reconocimiento de figuras planas. Las figuras se exploran por su contorno, distinguiendo tramos rectos de tramos curvos, y cada lado queda asociado a una barra sonora de la jerarquía de figuras musicales, desde la redonda hasta la semifusa. De este modo el número de lados se vuelve audible: un triángulo suena tres veces y un cuadrado cuatro, y la figura se reconoce por el oído además de por la vista. El planteamiento sigue los principios del Diseño Universal para el Aprendizaje al ofrecer varias vías de acceso a una misma idea geométrica.</dd><dd data-l="en">The module opens the sequence at the earliest stage and carries the correspondence between shape and duration over to the recognition of plane figures. Shapes are explored through their outline, distinguishing straight from curved stretches, and each side is tied to a sound bar drawn from the hierarchy of musical figures, from whole note to sixty-fourth note. The number of sides thus becomes audible: a triangle sounds three times and a square four, and the shape is recognised by ear as well as by sight. The approach follows the principles of Universal Design for Learning by offering several routes into one geometric idea.</dd></div><div><dt data-l="es">Objetivos didácticos</dt><dt data-l="en">Learning objectives</dt><dd data-l="es"><ul><li>Reconocer y nombrar figuras planas elementales: triángulo, cuadrado y rectángulo.</li><li>Distinguir contornos rectos de contornos curvos.</li><li>Asociar cada lado de una figura con un sonido de duración definida.</li><li>Contar los lados de una figura apoyándose en lo que se escucha.</li><li>Construir figuras libremente y comprobar el resultado por vía sonora.</li></ul></dd><dd data-l="en"><ul><li>Recognise and name elementary plane figures: triangle, square and rectangle.</li><li>Distinguish straight outlines from curved ones.</li><li>Associate each side of a figure with a sound of definite duration.</li><li>Count the sides of a figure with the support of what is heard.</li><li>Build figures freely and check the result aurally.</li></ul></dd></div><div><dt data-l="es">Destinatarios</dt><dt data-l="en">Intended users</dt><dd data-l="es">Educación infantil, de 3 a 6 años, y formación del profesorado de esta etapa. Cuatro áreas de trabajo: figuras planas, ¿recto o curvo?, construcción libre y contornos. Ocho figuras y siete barras sonoras disponibles.</dd><dd data-l="en">Early childhood education, ages 3 to 6, and teacher education for this stage. Four working areas: plane shapes, straight or curved, free construction, and outlines. Eight shapes and seven sound bars available.</dd></div><div><dt data-l="es">Recurso interactivo o material descargable</dt><dt data-l="en">Interactive resource or downloadable material</dt><dd data-l="es">Aplicación interactiva alojada en el laboratorio: <a href="interactivos/figuras-geometricas-que-suenan.html">abrir el Módulo IX</a>. Funciona en navegador, sin instalación y con sonido.</dd><dd data-l="en">Interactive application hosted in the laboratory: <a href="interactivos/figuras-geometricas-que-suenan.html">open Module IX</a>. Runs in a browser, with no installation and with sound.</dd></div><div><dt data-l="es">Referencias científicas relacionadas</dt><dt data-l="en">Related scientific references</dt><dd data-l="es"><ul><li>Conde, A. (2026). <em>Fracciones que suenan: un diseño didáctico inclusivo con enfoque DUA desde el contexto musical</em>. SEIEM, Sevilla.</li></ul></dd><dd data-l="en"><ul><li>Conde, A. (2026). <em>Fracciones que suenan: un diseño didáctico inclusivo con enfoque DUA desde el contexto musical</em>. SEIEM, Seville.</li></ul></dd></div><div><dt data-l="es">Licencia y versión</dt><dt data-l="en">Licence and version</dt><dd data-l="es">Versión en línea de 2026. El depósito en Zenodo, con licencia MIT para el código y CC BY 4.0 para los materiales didácticos, queda pendiente de realizar.</dd><dd data-l="en">2026 online version. Deposit on Zenodo, under an MIT licence for the code and CC BY 4.0 for the didactic materials, remains to be completed.</dd></div></dl></article><article class="ficha" id="equiparticiones"><header class="ficha-h"><p class="ficha-k" data-l="es">Registro DNDA Colombia</p><p class="ficha-k" data-l="en">Colombian copyright registry</p><h3><span data-l="es">Equiparticiones Musicales</span><span data-l="en">Equiparticiones Musicales</span></h3></header><dl class="fichaq"><div><dt data-l="es">Autoría</dt><dt data-l="en">Authorship</dt><dd data-l="es">Luis Alexander Conde Solano (Universidad Complutense de Madrid, <span class="mono">ORCID 0009-0003-3188-534X</span>)</dd><dd data-l="en">Luis Alexander Conde Solano (Complutense University of Madrid, <span class="mono">ORCID 0009-0003-3188-534X</span>)</dd></div><div><dt data-l="es">Año de desarrollo</dt><dt data-l="en">Year of development</dt><dd data-l="es">2018, con segunda versión en 2022</dd><dd data-l="en">2018, with a second version in 2022</dd></div><div><dt data-l="es">Fundamentación matemática y musical</dt><dt data-l="en">Mathematical and musical grounding</dt><dd data-l="es">El software toma la noción de equipartición de la fracción y la verifica en contexto musical. Dividir una unidad en partes iguales admite comprobación empírica cuando la unidad es una duración y las partes son figuras que se escuchan: la igualdad de las partes deja de ser una convención gráfica y pasa a ser una propiedad perceptible. Sobre esa verificación se apoya la noción de unidad relativa, que atraviesa toda la línea de trabajo posterior.</dd><dd data-l="en">The software takes the notion of equipartition of the fraction and verifies it in a musical context. Dividing a unit into equal parts admits empirical checking when the unit is a duration and the parts are figures that can be heard: the equality of the parts ceases to be a graphical convention and becomes a perceptible property. That verification underpins the notion of the relative unit, which runs through the whole subsequent line of work.</dd></div><div><dt data-l="es">Objetivos didácticos</dt><dt data-l="en">Learning objectives</dt><dd data-l="es"><ul><li>Verificar la equipartición de la unidad mediante la escucha.</li><li>Reconocer la unidad de referencia que da sentido a cada fracción.</li><li>Relacionar la partición gráfica con la partición sonora de una misma unidad.</li></ul></dd><dd data-l="en"><ul><li>Verify the equipartition of the unit by listening.</li><li>Recognise the reference unit that gives each fraction its meaning.</li><li>Relate the graphical partition to the aural partition of one and the same unit.</li></ul></dd></div><div><dt data-l="es">Destinatarios</dt><dt data-l="en">Intended users</dt><dd data-l="es">Educación primaria y secundaria, y formación del profesorado de matemáticas.</dd><dd data-l="en">Primary and secondary education, and mathematics teacher education.</dd></div><div><dt data-l="es">Recurso interactivo o material descargable</dt><dt data-l="en">Interactive resource or downloadable material</dt><dd data-l="es">Software registrado. La reescritura en HTML accesible, en la misma vía que el Módulo IV, forma parte del desarrollo en curso del laboratorio.</dd><dd data-l="en">Registered software. Its rewriting in accessible HTML, along the same route as Module IV, forms part of the laboratory’s ongoing development.</dd></div><div><dt data-l="es">Referencias científicas relacionadas</dt><dt data-l="en">Related scientific references</dt><dd data-l="es"><ul><li>Conde, A., Parada, S. y Liern, V. (2026). <em>Feeling and making sense of fractions: relative unit and musical time in teacher education</em>. 49th Conference of PME, Helsinki, p.&nbsp;470.</li></ul></dd><dd data-l="en"><ul><li>Conde, A., Parada, S. &amp; Liern, V. (2026). <em>Feeling and making sense of fractions: relative unit and musical time in teacher education</em>. 49th Conference of PME, Helsinki, p.&nbsp;470.</li></ul></dd></div><div><dt data-l="es">Licencia y versión</dt><dt data-l="en">Licence and version</dt><dd data-l="es">Registrado ante la Dirección Nacional de Derechos de Autor de Colombia en dos versiones: <em>Equiparticiones Musicales</em> (2018, libro 13, tomo 67, partida 227) y <em>Equipartições musicais</em> (2022, libro 13, tomo 89, partida 145).</dd><dd data-l="en">Registered with Colombia’s National Copyright Office in two versions: <em>Equiparticiones Musicales</em> (2018, book 13, vol. 67, entry 227) and <em>Equipartições musicais</em> (2022, book 13, vol. 89, entry 145).</dd></div></dl></article><article class="ficha" id="del-trazo"><header class="ficha-h"><p class="ficha-k" data-l="es">Diseño didáctico</p><p class="ficha-k" data-l="en">Instructional design</p><h3><span data-l="es">Del trazo a la función</span><span data-l="en">From Stroke to Function</span></h3></header><dl class="fichaq"><div><dt data-l="es">Autoría</dt><dt data-l="en">Authorship</dt><dd data-l="es">Luis Alexander Conde Solano (Universidad Complutense de Madrid, <span class="mono">ORCID 0009-0003-3188-534X</span>)</dd><dd data-l="en">Luis Alexander Conde Solano (Complutense University of Madrid, <span class="mono">ORCID 0009-0003-3188-534X</span>)</dd></div><div><dt data-l="es">Año de desarrollo</dt><dt data-l="en">Year of development</dt><dd data-l="es">2026</dd><dd data-l="en">2026</dd></div><div><dt data-l="es">Fundamentación matemática y musical</dt><dt data-l="en">Mathematical and musical grounding</dt><dd data-l="es">El diseño parte del gesto para llegar al concepto de función. Escuchar un sonido y dibujarlo produce un trazo en el que cada punto queda determinado por dos coordenadas, tiempo y altura, de modo que la gráfica precede a la fórmula. El criterio de la recta vertical se aplica entonces sobre trazos producidos por el propio alumnado, y los acordes resultan especialmente productivos: dos alturas simultáneas en un mismo instante asignan dos imágenes a un mismo valor del tiempo, de manera que la condición de unicidad se vuelve audible y la distinción entre relación y función se sostiene en la experiencia sonora.</dd><dd data-l="en">The design starts from gesture and arrives at the concept of function. Hearing a sound and drawing it produces a stroke in which every point is determined by two coordinates, time and pitch, so the graph precedes the formula. The vertical line test is then applied to strokes produced by the students themselves, and chords prove especially productive: two simultaneous pitches at one instant assign two images to the same value of time, so the uniqueness condition becomes audible and the distinction between relation and function rests on aural experience.</dd></div><div><dt data-l="es">Objetivos didácticos</dt><dt data-l="en">Learning objectives</dt><dd data-l="es"><ul><li>Representar un sonido como trazo en un sistema de coordenadas.</li><li>Reconocer que cada punto de un trazo queda determinado por un par ordenado.</li><li>Aplicar el criterio de la recta vertical a producciones propias.</li><li>Distinguir relación de función a partir de un contraejemplo sonoro.</li><li>Formular con palabras propias la definición de función.</li></ul></dd><dd data-l="en"><ul><li>Represent a sound as a stroke in a coordinate system.</li><li>Recognise that each point of a stroke is determined by an ordered pair.</li><li>Apply the vertical line test to one’s own productions.</li><li>Distinguish relation from function through an aural counterexample.</li><li>Formulate the definition of function in one’s own words.</li></ul></dd></div><div><dt data-l="es">Destinatarios</dt><dt data-l="en">Intended users</dt><dd data-l="es">3.º de educación secundaria obligatoria, alumnado de 14 a 15 años, y formación del profesorado. Seis fases de trabajo con audio en vivo y lienzo táctil.</dd><dd data-l="en">Age 14–15 in lower secondary education, and teacher education. Six working phases with live audio and a touch canvas.</dd></div><div><dt data-l="es">Recurso interactivo o material descargable</dt><dt data-l="en">Interactive resource or downloadable material</dt><dd data-l="es">Interactivo didáctico: <a href="interactivos/del-trazo-a-la-funcion.html">abrir el diseño</a>. Funciona en navegador y admite uso en tableta.</dd><dd data-l="en">Didactic interactive: <a href="interactivos/del-trazo-a-la-funcion.html">open the design</a>. Runs in a browser and supports tablet use.</dd></div><div><dt data-l="es">Referencias científicas relacionadas</dt><dt data-l="en">Related scientific references</dt><dd data-l="es">Publicación en preparación. El diseño se documenta aquí como recurso educativo del laboratorio mientras su evaluación de uso se encuentra en curso.</dd><dd data-l="en">Publication in preparation. The design is documented here as an educational resource of the laboratory while its evaluation of use is under way.</dd></div><div><dt data-l="es">Licencia y versión</dt><dt data-l="en">Licence and version</dt><dd data-l="es">Versión de 2026, de acceso libre. El depósito con DOI propio queda pendiente de realizar.</dd><dd data-l="en">2026 version, freely accessible. Deposit with its own DOI remains to be completed.</dd></div></dl></article><article class="ficha" id="profesor-asistente"><header class="ficha-h"><p class="ficha-k" data-l="es">Tecnología de apoyo docente</p><p class="ficha-k" data-l="en">Technology for teacher support</p><h3><span data-l="es">Profesor Asistente · EduCorrector</span><span data-l="en">Profesor Asistente · EduCorrector</span></h3></header><dl class="fichaq"><div><dt data-l="es">Autoría</dt><dt data-l="en">Authorship</dt><dd data-l="es">Luis Alexander Conde Solano (Universidad Complutense de Madrid, <span class="mono">ORCID 0009-0003-3188-534X</span>)</dd><dd data-l="en">Luis Alexander Conde Solano (Complutense University of Madrid, <span class="mono">ORCID 0009-0003-3188-534X</span>)</dd></div><div><dt data-l="es">Año de desarrollo</dt><dt data-l="en">Year of development</dt><dd data-l="es">2026</dd><dd data-l="en">2026</dd></div><div><dt data-l="es">Fundamentación matemática y musical</dt><dt data-l="en">Mathematical and musical grounding</dt><dd data-l="es">La herramienta se sitúa en el análisis de producciones matemáticas escritas. Revisar el trabajo de un grupo completo exige identificar regularidades en el error: qué procedimientos se rompen en el mismo paso, qué concepciones comparten varios estudiantes y qué respuestas revelan una estrategia alternativa válida. El prototipo amplía el alcance de esa mirada sobre el conjunto de la clase y deja en manos del profesorado la calificación, el comentario y la decisión sobre la tarea siguiente.</dd><dd data-l="en">The tool addresses the analysis of written mathematical work. Reviewing a whole class’s work calls for identifying regularities in error: which procedures break down at the same step, which conceptions several students share, and which answers reveal a valid alternative strategy. The prototype widens the reach of that view across the whole class and leaves grading, commentary and the decision about the next task in the teacher’s hands.</dd></div><div><dt data-l="es">Objetivos didácticos</dt><dt data-l="en">Learning objectives</dt><dd data-l="es"><ul><li>Apoyar la revisión de producciones matemáticas escritas atendiendo al razonamiento.</li><li>Identificar errores recurrentes en el conjunto de un grupo.</li><li>Preparar retroalimentación que el profesorado revisa antes de entregarla.</li><li>Reunir evidencia sobre las respuestas que generan las actividades del laboratorio.</li></ul></dd><dd data-l="en"><ul><li>Support the review of written mathematical work with attention to reasoning.</li><li>Identify recurrent errors across a whole class.</li><li>Prepare feedback that teachers review before it is delivered.</li><li>Gather evidence on the responses generated by the laboratory’s activities.</li></ul></dd></div><div><dt data-l="es">Destinatarios</dt><dt data-l="en">Intended users</dt><dd data-l="es">Profesorado de matemáticas de educación secundaria y universidad, e investigación en educación matemática. Los resultados requieren revisión docente antes de darse por válidos.</dd><dd data-l="en">Mathematics teachers in secondary and higher education, and research in mathematics education. Outputs require teacher review before being taken as valid.</dd></div><div><dt data-l="es">Recurso interactivo o material descargable</dt><dt data-l="en">Interactive resource or downloadable material</dt><dd data-l="es">Prototipo accesible desde <a href="profesor-asistente.html">Profesor Asistente</a>. Recomendación de uso: trabajar con exámenes de los que se conserve copia y prescindir de datos personales del alumnado.</dd><dd data-l="en">Prototype accessible from <a href="profesor-asistente.html">Profesor Asistente</a>. Recommended use: work with examinations of which a copy is kept, and leave out students’ personal data.</dd></div><div><dt data-l="es">Referencias científicas relacionadas</dt><dt data-l="en">Related scientific references</dt><dd data-l="es">Línea de trabajo en curso. La validación de su utilidad y de sus límites en cada contexto educativo constituye el paso previo a cualquier publicación de resultados.</dd><dd data-l="en">Ongoing line of work. Validating its usefulness and its limits in each educational context is the step preceding any publication of results.</dd></div><div><dt data-l="es">Licencia y versión</dt><dt data-l="en">Licence and version</dt><dd data-l="es">Versión 8, en pruebas. La licencia de distribución y el identificador persistente se asignarán al cerrar la fase de validación.</dd><dd data-l="en">Version 8, in testing. The distribution licence and persistent identifier will be assigned once the validation phase closes.</dd></div></dl></article><p class="note" data-l="es">Para citar cualquiera de estos recursos conviene emplear la versión con identificador persistente cuando exista; en los demás casos, la referencia al laboratorio y la fecha de consulta. Las condiciones generales de uso figuran en <a href="interactivos.html#uso">Cómo usar y citar estos materiales</a>.</p><p class="note" data-l="en">To cite any of these resources, use the version carrying a persistent identifier where one exists; otherwise, reference the laboratory together with the date of consultation. General terms of use are set out in <a href="interactivos.html#uso">Using and citing these materials</a>.</p><p class="ctarow"><a class="btn" href="interactivos.html"><span data-l="es">Ver el software y los diseños</span><span data-l="en">See the software and designs</span></a> <a class="btn btn-2" href="laboratorio.html"><span data-l="es">Volver al M²TE Lab</span><span data-l="en">Back to the M²TE Lab</span></a></p></div></div></section></main>
+<footer><div class="wrap foot"><p class="foot-lab" data-l="es"><strong>M²TE Lab</strong> · Laboratorio de Matemáticas, Música y Tecnología Educativa. Una iniciativa de Luis Alexander Conde Solano, profesor en la Facultad de Educación de la Universidad Complutense de Madrid.</p><p class="foot-lab" data-l="en"><strong>M²TE Lab</strong> · Mathematics, Music and Educational Technology Laboratory. An initiative by Luis Alexander Conde Solano, lecturer in the Faculty of Education at the Complutense University of Madrid.</p><p class="foot-links"><a href="interactivos.html"><span data-l="es">Software</span><span data-l="en">Software</span></a> · <a href="profesor-asistente.html">Profesor Asistente</a> · <a href="musica.html"><span data-l="es">Música y tiple</span><span data-l="en">Music and tiple</span></a> · <a href="semblanza.html"><span data-l="es">Semblanza</span><span data-l="en">Profile</span></a> · <a href="docencia.html"><span data-l="es">Docencia</span><span data-l="en">Teaching</span></a> · <a href="formacion.html"><span data-l="es">Formación y tesis</span><span data-l="en">Education and theses</span></a> · <a href="fichas.html"><span data-l="es">Fichas técnicas</span><span data-l="en">Technical descriptions</span></a></p><p>© 2026 Luis Alexander Conde Solano · <span data-l="es">Madrid, España</span><span data-l="en">Madrid, Spain</span></p><p><a href="https://orcid.org/0009-0003-3188-534X" target="_blank" rel="noopener">ORCID 0009-0003-3188-534X</a> · <a href="mailto:lconde02@ucm.es">lconde02@ucm.es</a></p></div></footer>
+<script>
+(function(){
+  var root=document.documentElement;
+
+  /* ── Idioma ───────────────────────────────────────────── */
+  function readLang(){try{return localStorage.getItem('lacs-lang');}catch(e){return null;}}
+  function writeLang(v){try{localStorage.setItem('lacs-lang',v);}catch(e){}}
+  function setLang(l){
+    root.setAttribute('data-lang',l);
+    root.setAttribute('lang',l);
+    document.querySelectorAll('[data-langbtn]').forEach(function(b){
+      b.textContent = (l==='es') ? 'EN' : 'ES';
+      b.setAttribute('aria-label', l==='es' ? 'Switch to English' : 'Cambiar a español');
+    });
+    writeLang(l);
+    if(window.__unitRender) window.__unitRender();
+  }
+  setLang(readLang()==='en'?'en':'es');
+  document.addEventListener('click',function(e){
+    if(e.target.closest('[data-langbtn]'))
+      setLang(root.getAttribute('data-lang')==='es'?'en':'es');
+  });
+
+  /* ── Menú móvil ───────────────────────────────────────── */
+  var mb=document.querySelector('[data-menubtn]'), nl=document.getElementById('navlinks');
+  if(mb&&nl){
+    mb.addEventListener('click',function(){
+      var open=nl.classList.toggle('open');
+      mb.setAttribute('aria-expanded',open?'true':'false');
+    });
+    nl.addEventListener('click',function(e){
+      if(e.target.tagName==='A'){nl.classList.remove('open');mb.setAttribute('aria-expanded','false');}
+    });
+  }
+
+  /* ── Unidad relativa ──────────────────────────────────────
+     La fracción no cambia. Lo que cambia es la unidad que se toma
+     como referencia — y con ella, la duración real de esa misma
+     fracción. Ese desacople es lo que el instrumento deja oír.     */
+  var bar=document.getElementById('unitBar');
+  if(!bar) return;
+
+  var UNITS={
+    1:{es:'redonda', en:'whole note',   beats:4},
+    2:{es:'blanca',  en:'half note',    beats:2},
+    4:{es:'negra',   en:'quarter note', beats:1}
+  };
+  var PARTS={
+    1:{es:'redonda',en:'whole note'}, 2:{es:'blanca',en:'half note'},
+    3:{es:'tresillo',en:'triplet'},   4:{es:'negra',en:'quarter note'},
+    6:{es:'seisillo',en:'sextuplet'}, 8:{es:'corchea',en:'eighth note'}
+  };
+  var unit=2, div=4, bpm=90, ac=null, playing=false;
+
+  var fracEl=document.getElementById('roFrac'),
+      refEl =document.getElementById('roRef'),
+      durEl =document.getElementById('roDur'),
+      figEl =document.getElementById('roFig'),
+      play  =document.getElementById('unitPlay');
+
+  function lang(){ return root.getAttribute('data-lang')==='en' ? 'en' : 'es'; }
+  function unitSeconds(){ return UNITS[unit].beats * (60/bpm); }
+  function partSeconds(){ return unitSeconds()/div; }
+
+  function render(){
+    var L=lang();
+    if(bar.children.length!==div){
+      bar.innerHTML='';
+      for(var i=0;i<div;i++) bar.appendChild(document.createElement('i'));
+    }
+    fracEl.textContent='1/'+div;
+    refEl.textContent=UNITS[unit][L];
+    durEl.textContent=Math.round(partSeconds()*1000)+' ms';
+    var p=PARTS[unit*div];
+    figEl.textContent = p ? p[L] : (L==='es'?'sin figura propia':'no standard figure');
+    document.querySelectorAll('[data-unit]').forEach(function(b){
+      b.setAttribute('aria-pressed', (+b.dataset.unit===unit)?'true':'false'); });
+    document.querySelectorAll('[data-div]').forEach(function(b){
+      b.setAttribute('aria-pressed', (+b.dataset.div===div)?'true':'false'); });
+    document.querySelectorAll('[data-bpm]').forEach(function(b){
+      b.setAttribute('aria-pressed', (+b.dataset.bpm===bpm)?'true':'false'); });
+  }
+  window.__unitRender=render;
+
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-unit],[data-div],[data-bpm]');
+    if(!b) return;
+    if(b.dataset.unit) unit=+b.dataset.unit;
+    if(b.dataset.div)  div =+b.dataset.div;
+    if(b.dataset.bpm)  bpm =+b.dataset.bpm;
+    render();
+  });
+
+  function click(t,strong){
+    var o=ac.createOscillator(), g=ac.createGain();
+    o.type='square'; o.frequency.setValueAtTime(strong?1320:880,t);
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(strong?0.16:0.09,t+0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.09);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+0.11);
+  }
+
+  play.addEventListener('click',function(){
+    if(playing) return;
+    try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); }catch(err){ ac=null; }
+    if(ac && ac.state==='suspended') ac.resume();
+    playing=true; play.disabled=true;
+    var step=partSeconds(), total=unitSeconds()*2, cells=bar.children, n=Math.round(total/step);
+    if(ac){ var t0=ac.currentTime+0.06;
+      for(var i=0;i<n;i++) click(t0+i*step, (i%div)===0); }
+    var start=performance.now();
+    (function frame(now){
+      var el=((now||performance.now())-start)/1000;
+      var idx=Math.floor(el/step)%div;
+      for(var j=0;j<cells.length;j++) cells[j].classList.toggle('on', j===idx);
+      if(el<total){ requestAnimationFrame(frame); }
+      else{ for(var k=0;k<cells.length;k++) cells[k].classList.remove('on');
+            playing=false; play.disabled=false; }
+    })(start);
+  });
+
+  render();
+})();
+</script>
+<script src="analytics.js" defer></script>
+</body>
+</html>

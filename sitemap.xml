@@ -1,17 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://lconde02-arte.github.io/</loc><lastmod>2026-09-05</lastmod><priority>1.0</priority></url>
-  <url><loc>https://lconde02-arte.github.io/laboratorio.html</loc><lastmod>2026-09-05</lastmod><priority>0.9</priority></url>
-  <url><loc>https://lconde02-arte.github.io/interactivos.html</loc><lastmod>2026-09-05</lastmod><priority>0.9</priority></url>
-  <url><loc>https://lconde02-arte.github.io/academico.html</loc><lastmod>2026-09-05</lastmod><priority>0.8</priority></url>
-  <url><loc>https://lconde02-arte.github.io/docencia.html</loc><lastmod>2026-11-13</lastmod><priority>0.7</priority></url>
-  <url><loc>https://lconde02-arte.github.io/semblanza.html</loc><lastmod>2026-09-05</lastmod><priority>0.7</priority></url>
-  <url><loc>https://lconde02-arte.github.io/formacion.html</loc><lastmod>2026-09-05</lastmod><priority>0.6</priority></url>
-  <url><loc>https://lconde02-arte.github.io/musica.html</loc><lastmod>2026-09-05</lastmod><priority>0.7</priority></url>
-  <url><loc>https://lconde02-arte.github.io/profesor-asistente.html</loc><lastmod>2026-09-05</lastmod><priority>0.7</priority></url>
-  <url><loc>https://lconde02-arte.github.io/contacto.html</loc><lastmod>2026-09-05</lastmod><priority>0.5</priority></url>
-  <url><loc>https://lconde02-arte.github.io/interactivos/figuras-y-silencios.html</loc><lastmod>2026-09-05</lastmod><priority>0.8</priority></url>
-  <url><loc>https://lconde02-arte.github.io/interactivos/del-trazo-a-la-funcion.html</loc><lastmod>2026-09-05</lastmod><priority>0.7</priority></url>
-  <url><loc>https://lconde02-arte.github.io/interactivos/regletas-ritmicas.html</loc><lastmod>2026-11-13</lastmod><priority>0.8</priority></url>
-  <url><loc>https://lconde02-arte.github.io/profesor-asistente/corrector.html</loc><lastmod>2026-09-05</lastmod><priority>0.5</priority></url>
+  <url><loc>https://lconde02-arte.github.io/</loc><lastmod>2026-12-18</lastmod><priority>1.0</priority></url>
+  <url><loc>https://lconde02-arte.github.io/laboratorio.html</loc><lastmod>2026-12-18</lastmod><priority>0.9</priority></url>
+  <url><loc>https://lconde02-arte.github.io/interactivos.html</loc><lastmod>2026-12-18</lastmod><priority>0.9</priority></url>
+  <url><loc>https://lconde02-arte.github.io/academico.html</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
+  <url><loc>https://lconde02-arte.github.io/docencia.html</loc><lastmod>2026-12-18</lastmod><priority>0.7</priority></url>
+  <url><loc>https://lconde02-arte.github.io/semblanza.html</loc><lastmod>2026-12-18</lastmod><priority>0.7</priority></url>
+  <url><loc>https://lconde02-arte.github.io/formacion.html</loc><lastmod>2026-12-18</lastmod><priority>0.6</priority></url>
+  <url><loc>https://lconde02-arte.github.io/musica.html</loc><lastmod>2026-12-18</lastmod><priority>0.7</priority></url>
+  <url><loc>https://lconde02-arte.github.io/profesor-asistente.html</loc><lastmod>2026-12-18</lastmod><priority>0.7</priority></url>
+  <url><loc>https://lconde02-arte.github.io/contacto.html</loc><lastmod>2026-12-18</lastmod><priority>0.5</priority></url>
+  <url><loc>https://lconde02-arte.github.io/interactivos/figuras-y-silencios.html</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
+  <url><loc>https://lconde02-arte.github.io/interactivos/del-trazo-a-la-funcion.html</loc><lastmod>2026-12-18</lastmod><priority>0.7</priority></url>
+  <url><loc>https://lconde02-arte.github.io/interactivos/regletas-ritmicas.html</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
+  <url><loc>https://lconde02-arte.github.io/profesor-asistente/corrector.html</loc><lastmod>2026-12-18</lastmod><priority>0.5</priority></url>
+<url><loc>https://lconde02-arte.github.io/fichas.html</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+<url><loc>https://lconde02-arte.github.io/interactivos/figuras-geometricas-que-suenan.html</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
 </urlset>
